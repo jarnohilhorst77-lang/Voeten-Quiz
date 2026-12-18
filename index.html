@@ -130,6 +130,26 @@ li.miss .nm{color:#ff9aa6}
 .who i.me{background:var(--ok);color:#06210f}
 .who i.ot{background:#1b3a5c;color:#8fd0ff}
 .sug .more{padding:10px 14px;font-size:13px;color:#5a6f8c;text-align:center}
+.mode.career{grid-column:1/-1;min-height:86px;border-color:#2fd27a;background:linear-gradient(160deg,#145a2a,#0a2414)}
+.mode.career strong{color:#7dffb0}
+/* ---------- raad de loopbaan ---------- */
+.path{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:6px 4px;padding:6px 0}
+.path .cl{display:flex;flex-direction:column;align-items:center;width:84px;text-align:center;gap:4px}
+.path .arr{font-size:20px;color:var(--mute);align-self:center;margin-top:-18px}
+.shield{width:58px;height:66px;display:grid;place-items:center;font:800 15px/1 "Barlow Condensed",sans-serif;letter-spacing:.5px;
+ clip-path:polygon(50% 0,100% 12%,100% 58%,50% 100%,0 58%,0 12%);position:relative}
+.shield::after{content:"";position:absolute;inset:4px;clip-path:inherit;border:0}
+.path .cl b{font-size:12px;line-height:1.15;font-weight:700}
+.path .cl small{font-size:11px;color:var(--gold);font-weight:700;margin-top:-2px}
+.mystery{display:flex;flex-direction:column;align-items:center;gap:6px;padding:4px 0}
+.mystery .sil{width:86px;height:86px;border-radius:50%;background:radial-gradient(circle at 50% 38%,#3a4f6e 0 22%,transparent 23%),radial-gradient(ellipse at 50% 100%,#3a4f6e 0 45%,transparent 46%),#16263f;display:grid;place-items:center;font:800 34px "Barlow Condensed",sans-serif;color:#fff;border:2px solid var(--line)}
+.mystery .sil.ok{background:#123d2b;border-color:var(--ok)}
+.mystery .who2{font:800 26px/1 "Barlow Condensed",sans-serif;text-transform:uppercase;display:flex;gap:8px;align-items:center}
+.mystery .who2 img{width:30px;height:22px;border-radius:3px}
+.hints{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.hints button{min-height:40px;font-size:14px}
+.hintout{text-align:center;color:var(--gold);font-weight:700;min-height:20px;display:flex;gap:8px;justify-content:center;align-items:center}
+.hintout img{width:28px;height:21px;border-radius:3px}
 [hidden]{display:none!important}
 .seg{display:flex;background:var(--bg2);border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px}
 .seg button{min-height:36px;border:0;border-radius:999px;background:none;color:var(--mute);font-size:14px;padding:0 14px}
@@ -185,12 +205,36 @@ li.other .by{color:#8fd0ff}
     <div class="modes">
       <button type="button" class="mode solo" id="goSolo"><span class="ic">⚽</span><strong>Solo</strong><span class="s">Speel alleen, zo lang je wilt</span></button>
       <button type="button" class="mode online" id="goOnline"><span class="ic">🏟️</span><strong>Online</strong><span class="s">Speel tegen vrienden met een code</span></button>
+      <button type="button" class="mode career" id="goCareer"><span class="ic">🕵️</span><strong>Raad de loopbaan</strong><span class="s">Welke speler hoort bij deze clubs?</span></button>
     </div>
     <div class="hsec"><h2>Kies je categorie</h2>
       <div class="seg" id="hVar" style="flex:none"><button type="button" data-v="10" aria-pressed="true">Top 10</button><button type="button" data-v="20" aria-pressed="false">Top 20</button></div>
     </div>
     <div class="tiles" id="tiles"></div>
     <div class="foot" id="hFoot"></div>
+  </section>
+
+
+  <!-- ================= RAAD DE LOOPBAAN ================= -->
+  <section id="career" hidden style="display:flex;flex-direction:column;gap:12px">
+    <div class="row" style="justify-content:space-between">
+      <span class="small" id="cProg" style="flex:none"></span>
+      <div class="stats" style="flex:none"><span>Score <strong id="cSc">0</strong></span><span>Reeks <strong id="cSt">0</strong></span></div>
+    </div>
+    <section class="q"><small>Raad de speler aan zijn loopbaan</small><h1>Wie is dit?</h1><div class="src">(H) = gehuurd</div></section>
+    <div class="path" id="cPath"></div>
+    <div class="mystery"><div class="sil" id="cSil">?</div><div class="who2" id="cWho"></div></div>
+    <div class="hintout" id="cHint"></div>
+    <form id="cf" autocomplete="off">
+      <input id="cGuess" type="text" placeholder="Typ een speler…" enterkeyhint="go" autocapitalize="words" spellcheck="false" aria-label="Jouw antwoord">
+      <button class="go" type="submit">Raad</button>
+      <div class="sug" id="cSug" role="listbox"></div>
+    </form>
+    <div id="cMsg" class="info" aria-live="polite" style="min-height:22px;text-align:center;font-weight:700"></div>
+    <div class="wrong" id="cWrong"></div>
+    <div class="hints" id="cHints"><button type="button" id="hFlag">Hint: land</button><button type="button" id="hLetters">Hint: letters</button><button type="button" id="cGive">Geef op</button></div>
+    <button class="go" id="cNext" type="button" hidden>Volgende speler</button>
+    <div class="foot">Raden zonder hint: 3 punten · elke hint kost 1 punt</div>
   </section>
 
   <!-- ================= SOLO ================= -->
@@ -1854,9 +1898,10 @@ let mode='solo';
 function setMode(m){
   mode=m;
   document.querySelectorAll('#modeSeg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===m)));
-  $('home').hidden = m!=='home'; $('solo').hidden = m!=='solo'; $('mp').hidden = m!=='mp';
+  $('home').hidden = m!=='home'; $('career').hidden = m!=='career'; $('solo').hidden = m!=='solo'; $('mp').hidden = m!=='mp';
   document.querySelector('header').hidden = m==='home';
   if(m==='home') renderHome();
+  if(m==='career') careerShow();
   window.scrollTo(0,0);
   if(m==='mp') mpInit();
 }
@@ -1939,6 +1984,292 @@ function renderHome(){
 }
 $('hVar').addEventListener('click',e=>{ const b=e.target.closest('button'); if(b && +b.dataset.v!==variant){ setVariant(+b.dataset.v); renderHome(); } });
 $('tiles').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b||b.disabled) return; if(b.dataset.c!==cat) setCat(b.dataset.c); setMode('solo'); });
+
+// ================= RAAD DE LOOPBAAN =================
+const CAREERS = `David Beckham|EN|beckham|Manchester United>Preston North End (L)>Real Madrid>LA Galaxy>AC Milan (L)>Paris Saint-Germain
+Zlatan Ibrahimović|SE|zlatan,ibrahimovic,ibra|Malmö FF>Ajax>Juventus>Inter>Barcelona>AC Milan>Paris Saint-Germain>Manchester United>LA Galaxy>AC Milan
+Thierry Henry|FR|henry|AS Monaco>Juventus>Arsenal>Barcelona>New York Red Bulls>Arsenal (L)
+Ruud van Nistelrooy|NL|van nistelrooy,rvn|FC Den Bosch>sc Heerenveen>PSV>Manchester United>Real Madrid>Hamburger SV>Málaga
+Arjen Robben|NL|robben|FC Groningen>PSV>Chelsea>Real Madrid>Bayern München>FC Groningen
+Robin van Persie|NL|van persie,rvp|Feyenoord>Arsenal>Manchester United>Fenerbahçe>Feyenoord
+Wesley Sneijder|NL|sneijder|Ajax>Real Madrid>Inter>Galatasaray>OGC Nice>Al-Gharafa
+Klaas-Jan Huntelaar|NL|huntelaar|PSV>De Graafschap (L)>AGOVV (L)>sc Heerenveen>Ajax>Real Madrid>AC Milan>Schalke 04>Ajax>Schalke 04
+Rafael van der Vaart|NL|van der vaart|Ajax>Hamburger SV>Real Madrid>Tottenham Hotspur>Hamburger SV>Real Betis>FC Midtjylland>Esbjerg
+Dirk Kuyt|NL|kuyt,kuijt|FC Utrecht>Feyenoord>Liverpool>Fenerbahçe>Feyenoord
+Edgar Davids|NL|davids|Ajax>AC Milan>Juventus>Barcelona (L)>Inter>Tottenham Hotspur>Ajax>Crystal Palace>Barnet
+Clarence Seedorf|NL|seedorf|Ajax>Sampdoria>Real Madrid>Inter>AC Milan>Botafogo
+Patrick Kluivert|NL|kluivert|Ajax>AC Milan>Barcelona>Newcastle United>Valencia>PSV>Lille
+Dennis Bergkamp|NL|bergkamp|Ajax>Inter>Arsenal
+Marc Overmars|NL|overmars|Go Ahead Eagles>Willem II>Ajax>Arsenal>Barcelona>Go Ahead Eagles
+Jaap Stam|NL|stam|FC Zwolle>SC Cambuur>Willem II>PSV>Manchester United>Lazio>AC Milan>Ajax
+Memphis Depay|NL|memphis,depay|PSV>Manchester United>Olympique Lyon>Barcelona>Atlético Madrid>Corinthians
+Virgil van Dijk|NL|van dijk,vvd|FC Groningen>Celtic>Southampton>Liverpool
+Frenkie de Jong|NL|frenkie|Willem II>Ajax>Barcelona
+Matthijs de Ligt|NL|de ligt|Ajax>Juventus>Bayern München>Manchester United
+Georginio Wijnaldum|NL|wijnaldum,gini|Feyenoord>PSV>Newcastle United>Liverpool>Paris Saint-Germain>AS Roma (L)>Al-Ettifaq
+Nigel de Jong|NL|nigel|Ajax>Hamburger SV>Manchester City>AC Milan>LA Galaxy>Galatasaray>Mainz 05
+Mark van Bommel|NL|van bommel|Fortuna Sittard>PSV>Barcelona>Bayern München>AC Milan>PSV
+Luis Suárez|UY|suarez|Nacional>FC Groningen>Ajax>Liverpool>Barcelona>Atlético Madrid>Nacional>Grêmio>Inter Miami
+Zinedine Zidane|FR|zidane,zizou|AS Cannes>Bordeaux>Juventus>Real Madrid
+Ronaldinho|BR|dinho|Grêmio>Paris Saint-Germain>Barcelona>AC Milan>Flamengo>Atlético Mineiro>Querétaro>Fluminense
+Kaká|BR|kaka|São Paulo>AC Milan>Real Madrid>AC Milan>São Paulo (L)>Orlando City
+Ronaldo|BR|ronaldo nazario,r9|Cruzeiro>PSV>Barcelona>Inter>Real Madrid>AC Milan>Corinthians
+Romário|BR|romario|Vasco da Gama>PSV>Barcelona>Flamengo>Valencia>Flamengo>Vasco da Gama
+Cristiano Ronaldo|PT|cr7,cristiano|Sporting CP>Manchester United>Real Madrid>Juventus>Manchester United>Al-Nassr
+Luís Figo|PT|figo|Sporting CP>Barcelona>Real Madrid>Inter
+Andrea Pirlo|IT|pirlo|Brescia>Inter>Reggina (L)>Brescia (L)>AC Milan>Juventus>New York City FC
+Fernando Torres|ES|torres|Atlético Madrid>Liverpool>Chelsea>AC Milan (L)>Atlético Madrid>Sagan Tosu
+Xabi Alonso|ES|alonso|Real Sociedad>Eibar (L)>Real Sociedad>Liverpool>Real Madrid>Bayern München
+Cesc Fàbregas|ES|fabregas,cesc|Arsenal>Barcelona>Chelsea>AS Monaco>Como
+David Villa|ES|villa|Sporting Gijón>Real Zaragoza>Valencia>Barcelona>Atlético Madrid>New York City FC>Melbourne City (L)>Vissel Kobe
+Samuel Eto'o|CM|eto o,etoo|Real Madrid>Leganés (L)>Espanyol (L)>Mallorca>Barcelona>Inter>Anzhi Makhachkala>Chelsea>Everton>Sampdoria>Antalyaspor
+Didier Drogba|CI|drogba|Le Mans>Guingamp>Marseille>Chelsea>Shanghai Shenhua>Galatasaray>Chelsea>Montreal Impact
+Wayne Rooney|EN|rooney|Everton>Manchester United>Everton>DC United>Derby County
+Frank Lampard|EN|lampard|West Ham United>Swansea City (L)>West Ham United>Chelsea>Manchester City>New York City FC
+Michael Owen|EN|owen|Liverpool>Real Madrid>Newcastle United>Manchester United>Stoke City
+Gareth Bale|WA|bale|Southampton>Tottenham Hotspur>Real Madrid>Tottenham Hotspur (L)>Real Madrid>Los Angeles FC
+Luka Modrić|HR|modric|Dinamo Zagreb>Zrinjski Mostar (L)>Inter Zaprešić (L)>Dinamo Zagreb>Tottenham Hotspur>Real Madrid>AC Milan
+Karim Benzema|FR|benzema|Olympique Lyon>Real Madrid>Al-Ittihad
+Ángel Di María|AR|di maria|Rosario Central>Benfica>Real Madrid>Manchester United>Paris Saint-Germain>Juventus>Benfica>Rosario Central
+Gonzalo Higuaín|AR|higuain|River Plate>Real Madrid>Napoli>Juventus>AC Milan (L)>Chelsea (L)>Juventus>Inter Miami
+Sergio Agüero|AR|aguero,kun|Independiente>Atlético Madrid>Manchester City>Barcelona
+Carlos Tevez|AR|tevez|Boca Juniors>Corinthians>West Ham United>Manchester United>Manchester City>Juventus>Boca Juniors>Shanghai Shenhua>Boca Juniors
+Robert Lewandowski|PL|lewandowski,lewy|Znicz Pruszków>Lech Poznań>Borussia Dortmund>Bayern München>Barcelona
+Mario Götze|DE|gotze,goetze|Borussia Dortmund>Bayern München>Borussia Dortmund>PSV>Eintracht Frankfurt
+Miroslav Klose|DE|klose|FC 08 Homburg>1. FC Kaiserslautern>Werder Bremen>Bayern München>Lazio
+Michael Ballack|DE|ballack|Chemnitzer FC>1. FC Kaiserslautern>Bayer Leverkusen>Bayern München>Chelsea>Bayer Leverkusen
+Antoine Griezmann|FR|griezmann|Real Sociedad>Atlético Madrid>Barcelona>Atlético Madrid (L)>Atlético Madrid
+Kevin De Bruyne|BE|de bruyne,kdb|KRC Genk>Chelsea>Werder Bremen (L)>Chelsea>Wolfsburg>Manchester City>Napoli
+Eden Hazard|BE|hazard|Lille>Chelsea>Real Madrid
+Romelu Lukaku|BE|lukaku|Anderlecht>Chelsea>West Bromwich Albion (L)>Everton (L)>Everton>Manchester United>Inter>Chelsea>Inter (L)>AS Roma (L)>Napoli
+Paul Pogba|FR|pogba|Manchester United>Juventus>Manchester United>Juventus>AS Monaco
+N'Golo Kanté|FR|kante|Boulogne>Caen>Leicester City>Chelsea>Al-Ittihad
+Riyad Mahrez|DZ|mahrez|Le Havre>Leicester City>Manchester City>Al-Ahli
+Dušan Tadić|RS|tadic|Vojvodina>FC Groningen>FC Twente>Southampton>Ajax>Fenerbahçe
+Jan Vertonghen|BE|vertonghen|Ajax>RKC Waalwijk (L)>Ajax>Tottenham Hotspur>Benfica>Anderlecht
+Toby Alderweireld|BE|alderweireld|Ajax>Atlético Madrid>Southampton (L)>Tottenham Hotspur>Al-Duhail>Antwerp
+Arturo Vidal|CL|vidal|Colo-Colo>Bayer Leverkusen>Juventus>Bayern München>Barcelona>Inter>Flamengo>Athletico Paranaense>Colo-Colo
+Gianluigi Buffon|IT|buffon,gigi|Parma>Juventus>Paris Saint-Germain>Juventus>Parma
+Andriy Shevchenko|UA|shevchenko,sjevtsjenko|Dynamo Kyiv>AC Milan>Chelsea>AC Milan (L)>Dynamo Kyiv
+Hernán Crespo|AR|crespo|River Plate>Parma>Lazio>Inter>Chelsea>AC Milan (L)>Inter (L)>Inter>Genoa>Parma
+Nicolas Anelka|FR|anelka|Paris Saint-Germain>Arsenal>Real Madrid>Paris Saint-Germain>Liverpool (L)>Manchester City>Fenerbahçe>Bolton Wanderers>Chelsea>Shanghai Shenhua>Juventus (L)>West Bromwich Albion>Mumbai City
+Radamel Falcao|CO|falcao|River Plate>FC Porto>Atlético Madrid>AS Monaco>Manchester United (L)>Chelsea (L)>AS Monaco>Galatasaray>Rayo Vallecano>Millonarios
+Diego Forlán|UY|forlan|Independiente>Manchester United>Villarreal>Atlético Madrid>Inter>Internacional>Cerezo Osaka>Peñarol>Mumbai City>Kitchee
+Petr Čech|CZ|cech|Chmel Blšany>Sparta Praag>Rennes>Chelsea>Arsenal
+Edwin van der Sar|NL|van der sar|Ajax>Juventus>Fulham>Manchester United
+Steven Bergwijn|NL|bergwijn|PSV>Tottenham Hotspur>Ajax>Al-Ittihad
+Cody Gakpo|NL|gakpo|PSV>Liverpool
+Daley Blind|NL|blind|Ajax>FC Groningen (L)>Ajax>Manchester United>Ajax>Bayern München>Girona
+Stefan de Vrij|NL|de vrij|Feyenoord>Lazio>Inter
+Denzel Dumfries|NL|dumfries|Sparta Rotterdam>sc Heerenveen>PSV>Inter
+Donny van de Beek|NL|van de beek|Ajax>Manchester United>Everton (L)>Eintracht Frankfurt (L)>Girona
+Erling Haaland|NO|haaland|Bryne>Molde>RB Salzburg>Borussia Dortmund>Manchester City
+Kylian Mbappé|FR|mbappe|AS Monaco>Paris Saint-Germain>Real Madrid
+Neymar|BR|neymar jr|Santos>Barcelona>Paris Saint-Germain>Al-Hilal>Santos
+Lionel Messi|AR|messi|Barcelona>Paris Saint-Germain>Inter Miami
+Harry Kane|EN|kane|Tottenham Hotspur>Leyton Orient (L)>Millwall (L)>Norwich City (L)>Leicester City (L)>Tottenham Hotspur>Bayern München
+Jude Bellingham|EN|bellingham|Birmingham City>Borussia Dortmund>Real Madrid
+Ivan Rakitić|HR|rakitic|Basel>Schalke 04>Sevilla>Barcelona>Sevilla>Al-Shabab>Hajduk Split
+Mesut Özil|DE|ozil|Schalke 04>Werder Bremen>Real Madrid>Arsenal>Fenerbahçe>İstanbul Başakşehir
+Toni Kroos|DE|kroos|Bayern München>Bayer Leverkusen (L)>Bayern München>Real Madrid
+Bastian Schweinsteiger|DE|schweinsteiger,schweini|Bayern München>Manchester United>Chicago Fire
+Philippe Coutinho|BR|coutinho|Vasco da Gama>Inter>Espanyol (L)>Inter>Liverpool>Barcelona>Bayern München (L)>Barcelona>Aston Villa>Al-Duhail (L)>Vasco da Gama
+Kevin-Prince Boateng|GH|boateng,prince boateng|Hertha BSC>Tottenham Hotspur>Borussia Dortmund (L)>Portsmouth>AC Milan>Schalke 04>AC Milan>Las Palmas>Eintracht Frankfurt>Sassuolo>Barcelona (L)>Fiorentina>Beşiktaş (L)>Monza>Hertha BSC
+Ruud Gullit|NL|gullit|HFC Haarlem>Feyenoord>PSV>AC Milan>Sampdoria>AC Milan>Sampdoria>Chelsea
+Johan Cruijff|NL|cruijff,cruyff|Ajax>Barcelona>Los Angeles Aztecs>Washington Diplomats>Levante>Washington Diplomats>Ajax>Feyenoord
+Frank de Boer|NL|frank de boer|Ajax>Barcelona>Galatasaray>Rangers>Al-Rayyan>Al-Shamal
+Pierre van Hooijdonk|NL|van hooijdonk|RBC Roosendaal>NAC Breda>Celtic>Nottingham Forest>Vitesse>Benfica>Feyenoord>Fenerbahçe>NAC Breda>Feyenoord
+Roy Makaay|NL|makaay|Vitesse>Tenerife>Deportivo La Coruña>Bayern München>Feyenoord
+Jimmy Floyd Hasselbaink|NL|hasselbaink|Telstar>AZ>Campomaiorense>Boavista>Leeds United>Atlético Madrid>Chelsea>Middlesbrough>Charlton Athletic>Cardiff City
+Ibrahim Afellay|NL|afellay|PSV>Barcelona>Schalke 04 (L)>Olympiacos (L)>Stoke City>PSV
+Hirving Lozano|MX|lozano,chucky|Pachuca>PSV>Napoli>PSV>San Diego FC
+Son Heung-min|KR|son,heung min son|Hamburger SV>Bayer Leverkusen>Tottenham Hotspur>Los Angeles FC
+Sadio Mané|SN|mane|Metz>RB Salzburg>Southampton>Liverpool>Bayern München>Al-Nassr
+Mats Hummels|DE|hummels|Bayern München>Borussia Dortmund (L)>Borussia Dortmund>Bayern München>Borussia Dortmund>AS Roma
+Ronald Koeman|NL|koeman|FC Groningen>Ajax>PSV>Barcelona>Feyenoord
+Dani Alves|BR|alves|Bahia>Sevilla>Barcelona>Juventus>Paris Saint-Germain>São Paulo>Barcelona>Pumas UNAM
+Javier Mascherano|AR|mascherano|River Plate>Corinthians>West Ham United>Liverpool>Barcelona>Hebei China Fortune>Estudiantes
+Ashley Cole|EN|cole|Arsenal>Crystal Palace (L)>Arsenal>Chelsea>AS Roma>LA Galaxy>Derby County
+Thibaut Courtois|BE|courtois|KRC Genk>Chelsea>Atlético Madrid (L)>Chelsea>Real Madrid
+Gerard Piqué|ES|pique|Manchester United>Real Zaragoza (L)>Manchester United>Barcelona
+Antony|BR|antony dos santos|São Paulo>Ajax>Manchester United>Real Betis (L)>Real Betis
+Lisandro Martínez|AR|lisandro,martinez|Newell's Old Boys>Defensa y Justicia (L)>Ajax>Manchester United
+Sébastien Haller|CI|haller|Auxerre>FC Utrecht>Eintracht Frankfurt>West Ham United>Ajax>Borussia Dortmund>Leganés (L)>FC Utrecht
+Noussair Mazraoui|MA|mazraoui|Ajax>Bayern München>Manchester United
+Ryan Gravenberch|NL|gravenberch|Ajax>Bayern München>Liverpool
+Joshua Zirkzee|NL|zirkzee|Bayern München>Parma (L)>Anderlecht (L)>Bologna>Manchester United
+Justin Kluivert|NL|justin kluivert|Ajax>AS Roma>RB Leipzig (L)>OGC Nice (L)>Valencia (L)>Bournemouth
+Luuk de Jong|NL|luuk de jong|FC Twente>Borussia Mönchengladbach>Newcastle United (L)>PSV>Sevilla>Barcelona (L)>PSV>FC Porto
+Raheem Sterling|EN|sterling|Liverpool>Manchester City>Chelsea>Arsenal (L)>Chelsea
+Mario Balotelli|IT|balotelli|Inter>Manchester City>AC Milan>Liverpool>AC Milan (L)>OGC Nice>Marseille>Brescia>Monza>Adana Demirspor>Sion>Adana Demirspor>Genoa`.split('\n').filter(Boolean).map(l=>{ const [n,c,al,path]=l.split('|'); return {n,c,al,path:path.split('>').map(x=>{ const loan=/ \(L\)$/.test(x); return {club:x.replace(/ \(L\)$/,''),loan}; })}; });
+const CLUBC = Object.fromEntries(`AC Milan|#c8102e|#111|ACM
+AS Monaco|#e2001a|#fff|ASM
+AS Roma|#8e1f2f|#f0bc42|ROM
+AZ|#e30613|#fff|AZ
+Ajax|#fff|#d2122e|AJX
+Al-Ahli|#0b7a3b|#fff|AHL
+Al-Hilal|#0047ab|#fff|HIL
+Al-Ittihad|#000|#f6d000|ITT
+Al-Nassr|#fcd116|#0033a0|NSR
+Anderlecht|#4b2a7a|#fff|RSCA
+Antwerp|#d6001c|#fff|RAFC
+Arsenal|#ef0107|#fff|ARS
+Aston Villa|#670e36|#95bfe5|AVL
+Atlético Madrid|#cb3524|#fff|ATM
+Barcelona|#a50044|#004d98|FCB
+Basel|#d6001c|#0033a0|FCB
+Bayer Leverkusen|#e32221|#000|B04
+Bayern München|#dc052d|#fff|FCB
+Benfica|#e20e0e|#fff|SLB
+Beşiktaş|#000|#fff|BJK
+Boca Juniors|#103f79|#f3b229|CABJ
+Bologna|#a21c26|#1a2f48|BFC
+Bordeaux|#001f5b|#fff|FCGB
+Borussia Dortmund|#fde100|#000|BVB
+Borussia Mönchengladbach|#000|#fff|BMG
+Celtic|#018749|#fff|CEL
+Chelsea|#034694|#fff|CHE
+Corinthians|#000|#fff|COR
+Crystal Palace|#1b458f|#c4122e|CRY
+Derby County|#fff|#000|DER
+Dynamo Kyiv|#fff|#0046a8|DYN
+Eintracht Frankfurt|#000|#e1000f|SGE
+Everton|#003399|#fff|EVE
+FC Groningen|#00a650|#fff|GRO
+FC Porto|#003893|#fff|FCP
+FC Twente|#e2001a|#fff|TWE
+FC Utrecht|#e30613|#fff|UTR
+Fenerbahçe|#163962|#fedd00|FB
+Feyenoord|#e30613|#fff|FEY
+Fiorentina|#482e92|#fff|ACF
+Flamengo|#c3281e|#000|FLA
+Fulham|#fff|#000|FUL
+Galatasaray|#a90432|#fdb912|GS
+Grêmio|#0d80bf|#000|GRE
+Hamburger SV|#005ca9|#fff|HSV
+Hertha BSC|#004d9e|#fff|BSC
+Inter|#010e80|#000|INT
+Inter Miami|#f7b5cd|#231f20|MIA
+Juventus|#000|#fff|JUV
+KRC Genk|#004a99|#fff|KRC
+LA Galaxy|#00245d|#ffd200|LAG
+Lazio|#87d8f7|#fff|LAZ
+Leicester City|#003090|#fdbe11|LEI
+Lille|#e01e13|#20325f|LOSC
+Liverpool|#c8102e|#fff|LIV
+Los Angeles FC|#000|#c39e6d|LAFC
+Manchester City|#6cabdd|#fff|MCI
+Manchester United|#da291c|#fbe122|MUN
+Marseille|#2faee0|#fff|OM
+Napoli|#12a0d7|#fff|SSCN
+New York City FC|#6cace4|#041e42|NYC
+New York Red Bulls|#ed1e36|#fff|RBNY
+Newcastle United|#241f20|#fff|NEW
+OGC Nice|#c8102e|#000|OGCN
+Olympique Lyon|#fff|#da0812|OL
+PSV|#ed1c24|#fff|PSV
+Paris Saint-Germain|#004170|#da291c|PSG
+Parma|#ffd200|#1b3e8f|PAR
+RB Leipzig|#fff|#dd0741|RBL
+RB Salzburg|#fff|#d00027|RBS
+Rangers|#1b458f|#fff|RFC
+Real Betis|#0bb363|#fff|RBB
+Real Madrid|#fff|#febe10|RMA
+Real Sociedad|#0067b1|#fff|RSO
+Real Zaragoza|#fff|#0d3e8a|RZA
+River Plate|#fff|#e30613|CARP
+Sampdoria|#1b5497|#fff|SAM
+Santos|#fff|#000|SAN
+Schalke 04|#004d9d|#fff|S04
+Sevilla|#fff|#d00027|SFC
+Southampton|#d71920|#fff|SOU
+Sporting CP|#008057|#fff|SCP
+São Paulo|#fff|#e30613|SPFC
+Tottenham Hotspur|#fff|#132257|TOT
+Valencia|#fff|#f18e00|VCF
+Vasco da Gama|#000|#fff|VAS
+Villarreal|#ffe667|#005187|VIL
+Vitesse|#fff200|#000|VIT
+Werder Bremen|#1d9053|#fff|SVW
+West Bromwich Albion|#122f67|#fff|WBA
+West Ham United|#7a263a|#1bb1e7|WHU
+Willem II|#d6001c|#0033a0|WII
+Wolfsburg|#65b32e|#fff|WOB
+sc Heerenveen|#0a4fa3|#fff|SCH
+Sparta Rotterdam|#e30613|#fff|SPA
+Go Ahead Eagles|#e30613|#ffe500|GAE
+NAC Breda|#ffe500|#000|NAC
+Stoke City|#e03a3e|#fff|STK
+Middlesbrough|#e11b22|#fff|MID
+Leeds United|#fff|#1d428a|LEE
+Girona|#e30613|#fff|GIR
+Olympiacos|#e30613|#fff|OLY
+Molde|#003c8c|#fff|MOL
+Como|#00a3e0|#fff|COM
+Mainz 05|#c3141e|#fff|M05
+Málaga|#0066b3|#fff|MCF
+Deportivo La Coruña|#0050a0|#fff|RCD
+Espanyol|#1f73b7|#fff|ESP
+Malmö FF|#7fb8e6|#fff|MFF
+Nacional|#fff|#0033a0|NAC
+Dinamo Zagreb|#0d4c99|#fff|DIN`.split('\n').filter(Boolean).map(l=>{ const [n,bg,fg,s]=l.split('|'); return [n,{bg,fg,s}]; }));
+function clubStyle(name){
+  if(CLUBC[name]) return CLUBC[name];
+  let h=0; for(const ch of name) h=(h*31+ch.charCodeAt(0))>>>0;
+  const words=name.replace(/^(FC|SC|AS|AC|RC|CF|CD|SV|1\.)\s+/i,'').split(/[\s-]+/).filter(w=>/^[A-Za-zÀ-ÿ]/.test(w));
+  const s=(words.length>1?words.slice(0,3).map(w=>w[0]).join(''):words[0].slice(0,3)).toUpperCase();
+  return {bg:`hsl(${h%360},55%,38%)`, fg:'#fff', s};
+}
+function shield(name){
+  const c=clubStyle(name), light=/^#f|^#fff/i.test(c.bg);
+  return `<span class="shield" style="background:${c.bg};color:${c.fg};${light?'box-shadow:inset 0 0 0 2px #0003;':''}">${esc(c.s)}</span>`;
+}
+let cstats = store.get('cstats',{score:0,streak:0});
+let C = store.get('cstate',null);
+function cDeck(){ const d=CAREERS.map((_,i)=>i); for(let i=d.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[d[i],d[j]]=[d[j],d[i]]} return d; }
+function cFresh(deck,pos){ return {deck,pos,ci:deck[pos],hints:[],wrong:[],over:false,won:false}; }
+function careerShow(){
+  if(!C || !Array.isArray(C.deck) || C.deck.length!==CAREERS.length || !CAREERS[C.ci]) C=cFresh(cDeck(),0);
+  cRender();
+}
+function cSave(){ store.set('cstate',C); store.set('cstats',cstats); }
+function cRender(){
+  const P=CAREERS[C.ci];
+  $('cProg').textContent=`Speler ${C.pos+1} van ${CAREERS.length}`;
+  $('cPath').innerHTML=P.path.map((x,i)=>(i?'<span class="arr" aria-hidden="true">→</span>':'')+`<div class="cl">${shield(x.club)}<b>${esc(x.club)}</b>${x.loan?'<small>(H)</small>':''}</div>`).join('');
+  $('cSil').textContent = C.over ? (C.won?'✓':'✗') : '?';
+  $('cSil').className = 'sil'+(C.over&&C.won?' ok':'');
+  $('cWho').innerHTML = C.over ? `${flag(P.c)}<span>${esc(P.n)}</span>` : '';
+  const h=[];
+  if(C.hints.includes('flag')) h.push(`${flag(P.c)}`);
+  if(C.hints.includes('letters')) h.push(esc(P.n.split(/\s+/).map(w=>w[0].toUpperCase()+' _'.repeat(Math.max(0,w.length-1))).join('   ')));
+  $('cHint').innerHTML = C.over ? '' : h.join(' · ');
+  $('cWrong').innerHTML = C.wrong.map(w=>`<span>${esc(w)}</span>`).join('');
+  $('cGuess').disabled=C.over; $('cHints').hidden=C.over; $('cNext').hidden=!C.over;
+  $('hFlag').disabled=C.hints.includes('flag'); $('hLetters').disabled=C.hints.includes('letters');
+  $('cSc').textContent=cstats.score; $('cSt').textContent=cstats.streak;
+}
+function cSay(t,c){ const m=$('cMsg'); m.textContent=t; m.className=c; }
+function cGuess(g){
+  g=g.trim(); if(!g||C.over) return;
+  const P=CAREERS[C.ci];
+  const rows=parse({t:'',c:'career',a:`${P.n}|${P.c}|${P.al||''}`});
+  if(findIn(rows,g)>=0){
+    const pts=Math.max(1,3-C.hints.length);
+    C.over=true; C.won=true; cstats.score+=pts; cstats.streak++;
+    cSay(`✓ Goed! Het is ${P.n}. +${pts} ${pts===1?'punt':'punten'}`,'ok');
+  } else {
+    if(C.wrong.some(w=>norm(w)===norm(g))) return cSay('Die had je al geprobeerd','info');
+    C.wrong.push(g); cSay(`✗ Het is niet ${g}`,'bad');
+  }
+  cRender(); cSave();
+}
+wireInput('cf','cGuess','cSug',cGuess);
+$('hFlag').addEventListener('click',()=>{ if(!C.over&&!C.hints.includes('flag')){ C.hints.push('flag'); cRender(); cSave(); } });
+$('hLetters').addEventListener('click',()=>{ if(!C.over&&!C.hints.includes('letters')){ C.hints.push('letters'); cRender(); cSave(); } });
+$('cGive').addEventListener('click',()=>{ if(C.over) return; C.over=true; C.won=false; cstats.streak=0; cSay('Opgegeven. Dit was het:','info'); cRender(); cSave(); });
+$('cNext').addEventListener('click',()=>{ let {deck,pos}=C; pos++; if(pos>=deck.length){ deck=cDeck(); pos=0; } C=cFresh(deck,pos); cSay('',''); cRender(); cSave(); $('cGuess').focus(); });
+$('goCareer').addEventListener('click',()=>setMode('career'));
 $('homeBtn').addEventListener('click',()=>setMode('home'));
 $('goSolo').addEventListener('click',()=>setMode('solo'));
 $('goOnline').addEventListener('click',()=>setMode('mp'));
