@@ -310,13 +310,14 @@ li.other .by{color:#8fd0ff}
       <h2 style="font-size:20px">Spelers</h2>
       <ul class="players" id="lbPlayers"></ul>
       <div id="lbSettings" style="display:flex;flex-direction:column;gap:10px">
+        <label class="f">Spel<select id="setGame"><option value="top10">Top 10-quiz</option><option value="career">Raad de loopbaan (snelste wint)</option></select></label>
         <div class="row">
-          <label class="f">Variant<select id="setVar"><option value="10">Top 10</option><option value="20">Top 20</option></select></label>
-          <label class="f">Vragen<select id="setCount"><option>5</option><option selected>10</option><option>15</option></select></label>
+          <label class="f t10only">Variant<select id="setVar"><option value="10">Top 10</option><option value="20">Top 20</option></select></label>
+          <label class="f"><span id="setCountL">Vragen</span><select id="setCount"><option>5</option><option selected>10</option><option>15</option></select></label>
         </div>
-        <label class="f">Spelvorm<select id="setPlay"><option value="race">Snelste wint: je ziet elkaars antwoorden</option><option value="hidden">Ieder voor zich: antwoorden verborgen tot het eind</option></select></label>
+        <label class="f t10only">Spelvorm<select id="setPlay"><option value="race">Snelste wint: je ziet elkaars antwoorden</option><option value="hidden">Ieder voor zich: antwoorden verborgen tot het eind</option></select></label>
         <div class="row">
-          <label class="f">Categorie<select id="setCat"></select></label>
+          <label class="f t10only">Categorie<select id="setCat"></select></label>
           <label class="f">Tijd per vraag<select id="setTime"><option value="60">60 sec</option><option value="90" selected>90 sec</option><option value="120">120 sec</option><option value="0">Geen limiet</option></select></label>
         </div>
       </div>
@@ -337,6 +338,7 @@ li.other .by{color:#8fd0ff}
         <h1 id="gTitle"></h1>
         <div class="src" id="gNote"></div>
       </section>
+      <div class="path" id="gPath" hidden></div>
       <div class="bar"><span id="gCnt"></span></div>
       <form id="gf" autocomplete="off">
         <input id="gGuess" type="text" placeholder="Typ een speler…" enterkeyhint="go" autocapitalize="words" spellcheck="false" aria-label="Jouw antwoord">
@@ -344,6 +346,7 @@ li.other .by{color:#8fd0ff}
         <div class="sug" id="gSug" role="listbox"></div>
       </form>
       <div id="gMsg" class="info" aria-live="polite"></div>
+      <div class="mystery" id="gMyst" hidden><div class="sil" id="gSil">?</div><div class="who2" id="gWho"></div><div class="small" id="gBy"></div></div>
       <ol id="gList"></ol>
       <div class="wrong" id="gWrong"></div>
       <div class="acts" id="gHost"><button id="gNext" type="button">Volgende vraag</button><button id="gStop" type="button">Quiz stoppen</button></div>
@@ -2320,7 +2323,7 @@ $('mkLobby').addEventListener('click', async ()=>{
   if(!needName()) return; if(!DB) return mpErr('Nog niet verbonden.');
   mpErr(''); $('mkLobby').disabled=true;
   const c=newCode();
-  const doc={code:c, host:pid, gid:0, status:'lobby', variant:10, count:10, cat:'all', time:90, play:'race', qs:[], cur:0, found:{}, pf:{}, hist:[], reveal:false, ends:0,
+  const doc={code:c, host:pid, gid:0, status:'lobby', variant:10, count:10, cat:'all', time:90, play:'race', game:'top10', qs:[], cur:0, found:{}, pf:{}, hist:[], reveal:false, ends:0,
              players:{[pid]:{name:myName, score:0}}, created:Date.now()};
   try{ await DB.doc('lobbies/'+c).set(doc); }
   catch(e){ $('mkLobby').disabled=false; return mpErr(e&&e.code==='invalid_argument' ? 'Je hebt geen rechten om een lobby te maken. Laat de eigenaar van de game de lobby maken, of vraag om bijdragersrechten.' : 'Lobby maken lukte niet. Probeer het opnieuw.'); }
@@ -2389,7 +2392,8 @@ function onLobby(d){
   L.players=L.players||{}; L.qs=Array.isArray(L.qs)?L.qs:Object.values(L.qs||{});
   L.found=Object.fromEntries(Object.entries(L.found||{}).filter(([k,v])=>v));
   const arr=v=>Array.isArray(v)?v.filter(x=>x!=null):Object.values(v||{});
-  L.play=L.play==='hidden'?'hidden':'race';
+  L.game=L.game==='career'?'career':'top10';
+  L.play=L.play==='hidden'&&L.game!=='career'?'hidden':'race';
   L.pf=Object.fromEntries(Object.entries(L.pf||{}).map(([k,v])=>[k,arr(v)]));
   L.hist=arr(L.hist).map(h=>({qi:h.qi, got:Object.fromEntries(Object.entries(h.got||{}).map(([k,v])=>[k,arr(v)]))}));
   isHost = L.host===pid;
@@ -2438,13 +2442,14 @@ function renderMp(){
       const online=on.has(id)||id===pid;
       return `<li><span>${id===L.host?'👑':'⚽'}</span><span class="nm">${esc(String(nm).slice(0,18))}${id===pid?' (jij)':''}</span><span class="tag ${rd(id)?'ok':''}">${!online?'offline':id===L.host?'host':rd(id)?'klaar':'wacht'}</span></li>`;
     }).join('');
-    const nPool=qPool(L.cat,L.variant).length;
-    $('setVar').value=String(L.variant); $('setCount').value=String(L.count); $('setCat').value=L.cat; $('setTime').value=String(L.time); $('setPlay').value=L.play;
-    ['setVar','setCount','setCat','setTime','setPlay'].forEach(id=>$(id).disabled=!isHost);
+    const nPool=L.game==='career'?CAREERS.length:qPool(L.cat,L.variant).length;
+    $('setVar').value=String(L.variant); $('setCount').value=String(L.count); $('setCat').value=L.cat; $('setTime').value=String(L.time); $('setPlay').value=L.play; $('setGame').value=L.game;
+    document.querySelectorAll('#lbSettings .t10only').forEach(el=>el.hidden=L.game==='career'); $('setCountL').textContent=L.game==='career'?'Spelers':'Vragen';
+    ['setVar','setCount','setCat','setTime','setPlay','setGame'].forEach(id=>$(id).disabled=!isHost);
     const allReady = ids.filter(id=>on.has(id)||id===pid).every(rd);
     $('readyBtn').hidden=isHost; $('readyBtn').textContent = ready ? 'Toch niet klaar' : 'Ik ben klaar';
     $('startBtn').hidden=!isHost; $('startBtn').disabled = !allReady || nPool===0;
-    $('lbInfo').textContent = `${L.play==='hidden'?'Ieder voor zich':'Snelste wint'} · ${catName(L.cat)} · Top ${L.variant} · ${Math.min(L.count,nPool)} vragen` + (nPool<L.count?` (er zijn er ${nPool} beschikbaar)`:'') +
+    $('lbInfo').textContent = (L.game==='career' ? `Raad de loopbaan · snelste wint · ${Math.min(L.count,nPool)} spelers` : `${L.play==='hidden'?'Ieder voor zich':'Snelste wint'} · ${catName(L.cat)} · Top ${L.variant} · ${Math.min(L.count,nPool)} vragen`) + (nPool<L.count?` (er zijn er ${nPool} beschikbaar)`:'') +
       (isHost ? (allReady ? ' · Iedereen is klaar!' : ' · Wachten tot iedereen klaar is…') : ' · De host start de quiz.');
     return;
   }
@@ -2457,16 +2462,34 @@ function renderBoard(){
 }
 const pname = id => String((L&&L.players[id]&&L.players[id].name)||'Speler').slice(0,18);
 function myFoundSet(){ const s=new Set(localFound); ((L&&L.pf&&L.pf[pid])||[]).forEach(i=>s.add(i)); return s; }
-function curQ(){ const qi=L.qs[L.cur]; return Q[qi] ? {q:Q[qi], rows:rowsOf(Q[qi],L.variant)} : null; }
+const CQ=new Map();
+function careerQ(i){ if(!CQ.has(i)){ const P=CAREERS[i]; CQ.set(i,{t:'Wie is dit?',c:'career',a:`${P.n}|${P.c}|${P.al||''}`}); } return CQ.get(i); }
+function curQ(){ const qi=L.qs[L.cur];
+  if(L.game==='career'){ if(!CAREERS[qi]) return null; const cq=careerQ(qi); return {q:cq, rows:parse(cq), P:CAREERS[qi]}; }
+  return Q[qi] ? {q:Q[qi], rows:rowsOf(Q[qi],L.variant)} : null; }
 function renderGame(){
   const c=curQ(); if(!c) return;
   const {q:gq, rows:gr}=c, found=L.found||{};
+  const car=L.game==='career';
+  $('gPath').hidden=!car; $('gMyst').hidden=!car; $('gList').hidden=car;
+  if(car){
+    const P=c.P, f=found[0], done=!!f||L.reveal;
+    $('gProg').textContent=`Speler ${L.cur+1}/${L.qs.length}`;
+    $('gTitle').textContent='Wie is dit?'; $('gSub').textContent='Raad de loopbaan · snelste wint'; $('gNote').textContent='(H) = gehuurd';
+    $('gPath').innerHTML=P.path.map((x,i)=>(i?'<span class="arr" aria-hidden="true">→</span>':'')+`<div class="cl">${shield(x.club)}<b>${esc(x.club)}</b>${x.loan?'<small>(H)</small>':''}</div>`).join('');
+    $('gSil').textContent = done ? (f?'✓':'✗') : '?'; $('gSil').className='sil'+(f?' ok':'');
+    $('gWho').innerHTML = done ? `${flag(P.c)}<span>${esc(P.n)}</span>` : '';
+    $('gBy').textContent = f ? (f.by===pid?'Jij was het snelst! +1 punt':`${pname(f.by)} was het snelst`) : L.reveal ? 'Niemand had hem' : '';
+    $('gCnt').textContent = f ? 'Geraden!' : L.reveal ? 'Tijd is op' : 'Wie raadt hem het eerst?';
+  } else {
   $('gProg').textContent=`Vraag ${L.cur+1}/${L.qs.length}`;
   $('gTitle').textContent=gq.t;
   $('gSub').textContent=catName(gq.c)+' · Top '+L.variant;
   $('gNote').textContent=gq.s||SUBS[gq.c]||'';
+  }
   const hid=L.play==='hidden';
-  if(hid){
+  if(car){}
+  else if(hid){
     const mine=myFoundSet(), whoHas=i=>Object.entries(L.pf||{}).filter(([id,a])=>a.includes(i)).map(([id])=>id);
     $('gCnt').textContent=`Jij: ${mine.size}/${gr.length} gevonden · de rest zie je pas na de vraag`;
     $('gList').innerHTML = gr.map((e,i)=>{
@@ -2488,7 +2511,7 @@ function renderGame(){
   $('gWrong').innerHTML=localWrong.map(w=>`<span>${esc(w)}</span>`).join('');
   $('gGuess').disabled = L.reveal;
   $('gHost').hidden=!isHost;
-  $('gNext').textContent = L.cur+1>=L.qs.length ? 'Naar de uitslag' : 'Volgende vraag';
+  $('gNext').textContent = L.cur+1>=L.qs.length ? 'Naar de uitslag' : L.game==='career' ? 'Volgende speler' : 'Volgende vraag';
   renderBoard(); runTimer();
 }
 function runTimer(){
@@ -2512,6 +2535,13 @@ function renderEnd(){
   renderRecap();
 }
 function renderRecap(){
+  if(L.game==='career'){
+    const H=(L.hist||[]).filter(h=>CAREERS[h.qi]);
+    if(!H.length){ $('eRecap').innerHTML=''; return; }
+    $('eRecap').innerHTML='<h3>Wie raadde wie?</h3><ol class="final">'+H.map((h,n)=>{ const P=CAREERS[h.qi]; const by=Object.keys(h.got||{}).find(id=>(h.got[id]||[]).length);
+      return `<li class="${by===pid?'hit':by?'other':'miss'}"><span class="n">${n+1}.</span><span class="nm">${flag(P.c)} ${esc(P.n)}<span class="who"><i class="${by===pid?'me':by?'ot':''}">${by?esc(by===pid?'jij':pname(by)):'niemand'}</i></span></span><span class="v"></span></li>`; }).join('')+'</ol>';
+    return;
+  }
   const H=(L.hist||[]).filter(h=>Q[h.qi]);
   if(!H.length){ $('eRecap').innerHTML=''; return; }
   $('eRecap').innerHTML = '<h3>Wie had wat?</h3>' + H.map((h,n)=>{
@@ -2536,7 +2566,7 @@ function mpGuess(g){
   if(i<0){
     const n=norm(g);
     if(!localWrong.some(w=>norm(w)===n)) localWrong.push(g);
-    m.textContent=`✗ ${g} staat er niet in`; m.className='bad'; renderGame(); return;
+    m.textContent = L.game==='career' ? `✗ Het is niet ${g}` : `✗ ${g} staat er niet in`; m.className='bad'; renderGame(); return;
   }
   const idx=sameName(c.rows,i), found=L.found||{};
   if(L.play==='hidden'){
@@ -2631,7 +2661,7 @@ async function hostWrite(){
 }
 function hostCheck(){ if(isHost) hostProcess(); }
 function pickQs(){
-  const pool=qPool(L.cat,L.variant);
+  const pool=L.game==='career' ? CAREERS.map((_,i)=>i) : qPool(L.cat,L.variant);
   for(let i=pool.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[pool[i],pool[j]]=[pool[j],pool[i]]}
   return pool.slice(0,Math.min(L.count,pool.length));
 }
@@ -2673,7 +2703,7 @@ $('gNext').addEventListener('click',()=>{ if(L&&L.reveal){ clearTimeout(advTimer
 $('gStop').addEventListener('click',()=>{ if(!isHost||!L) return; clearTimeout(advTimer); advTimer=null; archiveCur(); L.status='done'; L.reveal=false; L.ends=0; hostWrite(); });
 $('again').addEventListener('click',hostStartGame);
 $('toLobby').addEventListener('click',()=>{ if(!isHost||!L) return; L.status='lobby'; L.qs=[]; L.cur=0; L.found={}; L.pf={}; L.hist=[]; L.reveal=false; L.ends=0; Object.values(L.players).forEach(p=>p.score=0); hostWrite(); });
-for(const [id,key,num] of [['setVar','variant',1],['setCount','count',1],['setCat','cat',0],['setTime','time',1],['setPlay','play',0]])
+for(const [id,key,num] of [['setVar','variant',1],['setCount','count',1],['setCat','cat',0],['setTime','time',1],['setPlay','play',0],['setGame','game',0]])
   $(id).addEventListener('change',e=>{ if(!isHost||!L) return; L[key]=num?+e.target.value:e.target.value; hostWrite(); });
 
 // ---------- Start ----------
