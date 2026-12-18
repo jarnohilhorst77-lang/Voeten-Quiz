@@ -2060,7 +2060,7 @@ function applyLive(L){
   if(any){ standLive=true; const d=new Date(L.t); standAsOf='Live stand · bijgewerkt '+d.toLocaleDateString('nl-NL',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'}); }
 }
 async function loadLive(){
-  const cached=store.get('liveStand',null);
+  const cached=store.get('liveStand2',null);
   if(cached && cached.t) applyLive(cached);
   // alleen opnieuw ophalen als er sinds de vorige keer een wedstrijd is afgelopen
   if(cached && cached.t && Date.now() < nextMatchEnd(cached.t)) return renderStand();
@@ -2090,7 +2090,7 @@ async function loadLive(){
     }catch(e){}
     if(o.pos||o.fx||o.last) L[c.id]=o;
   }));
-  if(CLUBS.some(c=>L[c.id])){ store.set('liveStand',L); applyLive(L); }
+  if(CLUBS.some(c=>L[c.id])){ store.set('liveStand2',L); applyLive(L); }
   renderStand();
 }
 setTimeout(loadLive,300);
@@ -2100,7 +2100,7 @@ function nextMatchEnd(since){
   const ends=CLUBS.flatMap(c=>(c.fx||[]).map(f=>Date.parse(f[0])+MATCH_MS)).filter(e=>e>since);
   return ends.length ? Math.min(...ends) : since+24*3600e3;
 }
-setInterval(()=>{ const c=store.get('liveStand',null); if(!c||Date.now()>=nextMatchEnd(c.t)) loadLive(); },5*60e3);
+setInterval(()=>{ const c=store.get('liveStand2',null); if(!c||Date.now()>=nextMatchEnd(c.t)) loadLive(); },5*60e3);
 
 const ICONS={all:'🎲',bdo:'🏆',goals:'⚽',assists:'🎯',apps:'👟',club:'🏟️',rec:'📈',trans:'💶',tour:'🌍',land:'🧢',award:'🏅',geld:'💰',trainer:'📋'};
 function renderHome(){
