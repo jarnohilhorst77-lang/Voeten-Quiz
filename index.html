@@ -151,7 +151,7 @@ li.miss .nm{color:#ff9aa6}
 .hintout{text-align:center;color:var(--gold);font-weight:700;min-height:20px;display:flex;gap:8px;justify-content:center;align-items:center}
 .hintout img{width:28px;height:21px;border-radius:3px}
 .crest{position:relative;width:58px;height:66px;display:grid;place-items:center}
-.crest .clogo{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .2s}
+.crest .clogo{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0}
 .crest.has .clogo{opacity:1}
 .crest.has .shield{visibility:hidden}
 .club .badge{position:relative}
@@ -1939,7 +1939,7 @@ function nextFx(c){
 }
 function renderStand(){
   if(!$('stand')) return;
-  $('stand').innerHTML = CLUBS.map(c=>`<div class="club"><div class="top"><span class="badge crest2" style="background:${c.bg};color:${c.fg}">${c.k}<img class="clogo" alt="" src="${logoUrl(c.id)}"></span><b>${esc(c.n)}</b></div><div class="mid"><span class="pos">${c.pos}e</span><span><small>${esc(c.comp)}</small><small>${c.pts} pnt · ${c.pl} gesp.</small></span></div>${nextFx(c)}</div>`).join('') + `<div class="asof">${standLive?'🟢 ':''}${esc(standAsOf)}</div>`;
+  $('stand').innerHTML = CLUBS.map(c=>`<div class="club"><div class="top"><span class="badge crest2${LOGO_OK.has(logoUrl(c.id))?' has':''}" style="background:${c.bg};color:${c.fg}">${c.k}${LOGO_BAD.has(logoUrl(c.id))?'':`<img class="clogo" alt="" src="${logoUrl(c.id)}">`}</span><b>${esc(c.n)}</b></div><div class="mid"><span class="pos">${c.pos}e</span><span><small>${esc(c.comp)}</small><small>${c.pts} pnt · ${c.pl} gesp.</small></span></div>${nextFx(c)}</div>`).join('') + `<div class="asof">${standLive?'🟢 ':''}${esc(standAsOf)}</div>`;
 }
 // Live: stand en programma ophalen bij ESPN (geen sleutel nodig). Lukt het niet, dan blijft de reserve staan.
 const ESPN='https://site.api.espn.com/apis/';
@@ -2422,13 +2422,17 @@ Wolfsburg|138
 sc Heerenveen|146
 İstanbul Başakşehir|7914`.split('\n').filter(Boolean).map(l=>l.split('|')));
 const logoUrl = id => `https://a.espncdn.com/i/teamlogos/soccer/500/${id}.png`;
+const LOGO_OK=new Set(), LOGO_BAD=new Set();
+// logo's vooraf laden en onthouden, zodat ze bij opnieuw tekenen meteen blijven staan
+function preloadLogo(u){ if(LOGO_OK.has(u)||LOGO_BAD.has(u)) return; const im=new Image(); im.addEventListener('load',()=>LOGO_OK.add(u)); im.addEventListener('error',()=>LOGO_BAD.add(u)); im.src=u; }
 // lukt een logo niet (offline of geblokkeerd), dan blijft het schildje in clubkleuren staan
-document.addEventListener('error',e=>{ const im=e.target; if(im && im.tagName==='IMG' && im.classList.contains('clogo')){ im.remove(); } },true);
-document.addEventListener('load',e=>{ const im=e.target; if(im && im.tagName==='IMG' && im.classList.contains('clogo')){ const w=im.closest('.crest,.badge'); if(w) w.classList.add('has'); } },true);
+document.addEventListener('error',e=>{ const im=e.target; if(im && im.tagName==='IMG' && im.classList.contains('clogo')){ LOGO_BAD.add(im.getAttribute('src')); im.remove(); } },true);
+document.addEventListener('load',e=>{ const im=e.target; if(im && im.tagName==='IMG' && im.classList.contains('clogo')){ LOGO_OK.add(im.getAttribute('src')); const w=im.closest('.crest,.badge'); if(w) w.classList.add('has'); } },true);
 function shield(name){
   const id=LOGO_ID[name];
   const sh=shieldOnly(name);
-  return id ? `<span class="crest">${sh}<img class="clogo" alt="" loading="lazy" src="${logoUrl(id)}"></span>` : sh;
+  if(!id) return sh; const u=logoUrl(id); if(LOGO_BAD.has(u)) return sh;
+  return `<span class="crest${LOGO_OK.has(u)?' has':''}">${sh}<img class="clogo" alt="" src="${u}"></span>`;
 }
 function shieldOnly(name){
   const c=clubStyle(name), light=/^#f|^#fff/i.test(c.bg);
@@ -2446,7 +2450,7 @@ function cSave(){ store.set('cstate',C); store.set('cstats',cstats); }
 function cRender(){
   const P=CAREERS[C.ci];
   $('cProg').textContent=`Speler ${C.pos+1} van ${CAREERS.length}`;
-  $('cPath').innerHTML=P.path.map((x,i)=>(i?'<span class="arr" aria-hidden="true">→</span>':'')+`<div class="cl">${shield(x.club)}<b>${esc(x.club)}</b>${x.loan?'<small>(H)</small>':''}</div>`).join('');
+  if($('cPath').dataset.k!==String(C.ci)+'|'+C.pos){ $('cPath').dataset.k=String(C.ci)+'|'+C.pos; $('cPath').innerHTML=P.path.map((x,i)=>(i?'<span class="arr" aria-hidden="true">→</span>':'')+`<div class="cl">${shield(x.club)}<b>${esc(x.club)}</b>${x.loan?'<small>(H)</small>':''}</div>`).join(''); }
   $('cSil').textContent = C.over ? (C.won?'✓':'✗') : '?';
   $('cSil').className = 'sil'+(C.over&&C.won?' ok':'');
   $('cWho').innerHTML = C.over ? `${flag(P.c)}<span>${esc(P.n)}</span>` : '';
@@ -2607,7 +2611,7 @@ function onLobby(d){
   if(isHost && !wasHost) hostAfterLoad();
   // nieuwe vraag of nieuwe status: lokale gokken leeg
   if(L.cur!==lastCur || L.status!==lastStatus){
-    if(L.status==='playing' && (L.cur!==lastCur || lastStatus!=='playing')){ claims=[]; localWrong=[]; localFound=new Set(); $('gMsg').textContent=''; pushPresence(); }
+    if(L.status==='playing' && (L.cur!==lastCur || lastStatus!=='playing')){ claims=[]; localWrong=[]; localFound=new Set(); $('gMsg').textContent=''; clearGuess(); pushPresence(); }
     if(L.status==='lobby' && lastStatus && lastStatus!=='lobby'){ ready=false; claims=[]; pushPresence(); }
     lastCur=L.cur; lastStatus=L.status;
   }
@@ -2623,6 +2627,8 @@ function onLobby(d){
   renderMp();
   if(isHost) hostCheck();
 }
+function clearGuess(){ $('gGuess').value=''; $('gSug').style.display='none'; $('gSug').innerHTML=''; }
+let lastDone='';
 function showScreen(s){ $('mpStart').hidden=s!=='start'; $('mpLobby').hidden=s!=='lobby'; $('mpGame').hidden=s!=='game'; $('mpEnd').hidden=s!=='end'; }
 const peersNow = () => gRoom ? gRoom.peers() : [];
 const onlineIds = () => new Set(peersNow().map(p=>p.presence&&p.presence.pid).filter(Boolean));
@@ -2681,9 +2687,10 @@ function renderGame(){
   $('gPath').hidden=!car; $('gMyst').hidden=!car; $('gList').hidden=car;
   if(car){
     const P=c.P, f=found[0], done=!!f||L.reveal;
+    const dk=L.gid+'|'+L.cur; if(done && lastDone!==dk){ lastDone=dk; clearGuess(); if(document.activeElement===$('gGuess')) $('gGuess').blur(); }
     $('gProg').textContent=`Speler ${L.cur+1}/${L.qs.length}`;
     $('gTitle').textContent='Wie is dit?'; $('gSub').textContent='Raad de loopbaan · snelste wint'; $('gNote').textContent='(H) = gehuurd';
-    $('gPath').innerHTML=P.path.map((x,i)=>(i?'<span class="arr" aria-hidden="true">→</span>':'')+`<div class="cl">${shield(x.club)}<b>${esc(x.club)}</b>${x.loan?'<small>(H)</small>':''}</div>`).join('');
+    const pk=L.gid+'|'+L.cur; if($('gPath').dataset.k!==pk){ $('gPath').dataset.k=pk; $('gPath').innerHTML=P.path.map((x,i)=>(i?'<span class="arr" aria-hidden="true">→</span>':'')+`<div class="cl">${shield(x.club)}<b>${esc(x.club)}</b>${x.loan?'<small>(H)</small>':''}</div>`).join(''); }
     $('gSil').textContent = done ? (f?'✓':'✗') : '?'; $('gSil').className='sil'+(f?' ok':'');
     $('gWho').innerHTML = done ? `${flag(P.c)}<span>${esc(P.n)}</span>` : '';
     $('gBy').textContent = f ? (f.by===pid?'Jij was het snelst! +1 punt':`${pname(f.by)} was het snelst`) : L.reveal ? 'Niemand had hem' : '';
