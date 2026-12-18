@@ -117,6 +117,18 @@ li.miss .nm{color:#ff9aa6}
 .tile.all{grid-column:1/-1;background:linear-gradient(90deg,#1f7a3a,#145a2a);border-color:#2fd27a}
 .tile.all small{color:#c9f5d8}
 @media (prefers-reduced-motion:reduce){.hero .ball{animation:none}}
+.recap{display:flex;flex-direction:column;gap:6px}
+.recap h3{margin:6px 0 0;font:800 20px "Barlow Condensed",sans-serif;text-transform:uppercase}
+.recap details{background:var(--row);border:1px solid var(--line);border-radius:12px;padding:0 10px}
+.recap summary{cursor:pointer;padding:10px 0;font-weight:700;display:flex;justify-content:space-between;gap:8px;list-style:none}
+.recap summary::-webkit-details-marker{display:none}
+.recap summary span{color:var(--gold);flex:none;font-family:"Barlow Condensed",sans-serif;font-size:17px}
+.recap ol{margin:0 0 10px}
+.recap li{min-height:38px}
+.who{display:flex;flex-wrap:wrap;gap:3px;margin-top:2px}
+.who i{font-style:normal;font-size:11px;font-weight:700;border-radius:999px;padding:1px 7px;background:#22395a;color:var(--mute)}
+.who i.me{background:var(--ok);color:#06210f}
+.who i.ot{background:#1b3a5c;color:#8fd0ff}
 [hidden]{display:none!important}
 .seg{display:flex;background:var(--bg2);border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px}
 .seg button{min-height:36px;border:0;border-radius:999px;background:none;color:var(--mute);font-size:14px;padding:0 14px}
@@ -257,6 +269,7 @@ li.other .by{color:#8fd0ff}
           <label class="f">Variant<select id="setVar"><option value="10">Top 10</option><option value="20">Top 20</option></select></label>
           <label class="f">Vragen<select id="setCount"><option>5</option><option selected>10</option><option>15</option></select></label>
         </div>
+        <label class="f">Spelvorm<select id="setPlay"><option value="race">Snelste wint: je ziet elkaars antwoorden</option><option value="hidden">Ieder voor zich: antwoorden verborgen tot het eind</option></select></label>
         <div class="row">
           <label class="f">Categorie<select id="setCat"></select></label>
           <label class="f">Tijd per vraag<select id="setTime"><option value="60">60 sec</option><option value="90" selected>90 sec</option><option value="120">120 sec</option><option value="0">Geen limiet</option></select></label>
@@ -297,6 +310,7 @@ li.other .by{color:#8fd0ff}
       <h2 style="text-align:center;color:var(--gold);font-size:34px" id="eWin"></h2>
       <p style="text-align:center" id="eSub"></p>
       <ol class="final" id="eList"></ol>
+      <div id="eRecap" class="recap"></div>
       <div class="acts" id="eHost"><button class="go" id="again" type="button">Opnieuw spelen</button><button id="toLobby" type="button">Terug naar lobby</button></div>
       <p class="small" id="eWait" style="text-align:center">De host kiest of jullie opnieuw spelen.</p>
       <button id="leave2" type="button">Lobby verlaten</button>
@@ -1859,7 +1873,8 @@ function applyLive(L){
 async function loadLive(){
   const cached=store.get('liveStand',null);
   if(cached && cached.t) applyLive(cached);
-  if(cached && Date.now()-cached.t < 10*60e3) return renderStand();
+  // alleen opnieuw ophalen als er sinds de vorige keer een wedstrijd is afgelopen
+  if(cached && cached.t && Date.now() < nextMatchEnd(cached.t)) return renderStand();
   const L={t:Date.now()};
   await Promise.all(CLUBS.map(async c=>{
     const o={};
@@ -1882,7 +1897,13 @@ async function loadLive(){
   renderStand();
 }
 setTimeout(loadLive,300);
-setInterval(()=>{ if(!$('home').hidden) loadLive(); },10*60e3);
+// wedstrijd telt als afgelopen ruim 2,5 uur na de aftrap (inclusief verlenging en verwerking)
+const MATCH_MS=150*60e3;
+function nextMatchEnd(since){
+  const ends=CLUBS.flatMap(c=>(c.fx||[]).map(f=>Date.parse(f[0])+MATCH_MS)).filter(e=>e>since);
+  return ends.length ? Math.min(...ends) : since+24*3600e3;
+}
+setInterval(()=>{ const c=store.get('liveStand',null); if(!c||Date.now()>=nextMatchEnd(c.t)) loadLive(); },5*60e3);
 
 const ICONS={all:'🎲',bdo:'🏆',goals:'⚽',assists:'🎯',apps:'👟',club:'🏟️',rec:'📈',trans:'💶',tour:'🌍',land:'🧢',award:'🏅',geld:'💰',trainer:'📋'};
 function renderHome(){
@@ -1911,7 +1932,7 @@ const pid = store.get('pid', null) || (()=>{ const p='p'+Math.random().toString(
 let DB=null, ROOM=null, USER=null, caps=false, canWrite=null;
 let code=null, L=null, isHost=false, unsubDoc=null, gRoom=null, unsubPeers=null;
 let myName = store.get('name','');
-let ready=false, claims=[], localWrong=[], lastCur=-1, lastStatus='', pending=null;
+let ready=false, claims=[], localWrong=[], localFound=new Set(), lastCur=-1, lastStatus='', pending=null;
 let writing=false, dirty=false, advTimer=null, tick=null;
 const processed = new Set();
 
@@ -1945,7 +1966,7 @@ $('mkLobby').addEventListener('click', async ()=>{
   if(!needName()) return; if(!DB) return mpErr('Nog niet verbonden.');
   mpErr(''); $('mkLobby').disabled=true;
   const c=newCode();
-  const doc={code:c, host:pid, gid:0, status:'lobby', variant:10, count:10, cat:'all', time:90, qs:[], cur:0, found:{}, reveal:false, ends:0,
+  const doc={code:c, host:pid, gid:0, status:'lobby', variant:10, count:10, cat:'all', time:90, play:'race', qs:[], cur:0, found:{}, pf:{}, hist:[], reveal:false, ends:0,
              players:{[pid]:{name:myName, score:0}}, created:Date.now()};
   try{ await DB.doc('lobbies/'+c).set(doc); }
   catch(e){ $('mkLobby').disabled=false; return mpErr(e&&e.code==='invalid_argument' ? 'Je hebt geen rechten om een lobby te maken. Laat de eigenaar van de game de lobby maken, of vraag om bijdragersrechten.' : 'Lobby maken lukte niet. Probeer het opnieuw.'); }
@@ -1992,7 +2013,7 @@ async function leaveLobby(keep){
   if(unsubPeers){ unsubPeers(); unsubPeers=null; }
   if(gRoom){ try{ await gRoom.leave(); }catch(e){} gRoom=null; }
   clearTimeout(advTimer); clearInterval(tick); tick=null;
-  code=null; L=null; isHost=false; ready=false; claims=[]; localWrong=[]; lastCur=-1; lastStatus=''; processed.clear();
+  code=null; L=null; isHost=false; ready=false; claims=[]; localWrong=[]; localFound=new Set(); lastCur=-1; lastStatus=''; processed.clear();
   if(!keep){ store.set('lobby',null); try{ history.replaceState(null,'',' '); }catch(e){} }
   showScreen('start');
 }
@@ -2013,15 +2034,20 @@ function onLobby(d){
   // lege of als lijst opgeslagen velden gelijktrekken
   L.players=L.players||{}; L.qs=Array.isArray(L.qs)?L.qs:Object.values(L.qs||{});
   L.found=Object.fromEntries(Object.entries(L.found||{}).filter(([k,v])=>v));
+  const arr=v=>Array.isArray(v)?v.filter(x=>x!=null):Object.values(v||{});
+  L.play=L.play==='hidden'?'hidden':'race';
+  L.pf=Object.fromEntries(Object.entries(L.pf||{}).map(([k,v])=>[k,arr(v)]));
+  L.hist=arr(L.hist).map(h=>({qi:h.qi, got:Object.fromEntries(Object.entries(h.got||{}).map(([k,v])=>[k,arr(v)]))}));
   isHost = L.host===pid;
   if(isHost && !wasHost) hostAfterLoad();
   // nieuwe vraag of nieuwe status: lokale gokken leeg
   if(L.cur!==lastCur || L.status!==lastStatus){
-    if(L.status==='playing' && (L.cur!==lastCur || lastStatus!=='playing')){ claims=[]; localWrong=[]; $('gMsg').textContent=''; pushPresence(); }
+    if(L.status==='playing' && (L.cur!==lastCur || lastStatus!=='playing')){ claims=[]; localWrong=[]; localFound=new Set(); $('gMsg').textContent=''; pushPresence(); }
     if(L.status==='lobby' && lastStatus && lastStatus!=='lobby'){ ready=false; claims=[]; pushPresence(); }
     lastCur=L.cur; lastStatus=L.status;
   }
   // terugkoppeling op je eigen gok
+  if(pending && L.play==='hidden') pending=null;
   if(pending && L.status==='playing' && pending.gid===L.gid && pending.cur===L.cur){
     const f=(L.found||{})[pending.rows[0]];
     if(f){ const m=$('gMsg');
@@ -2059,12 +2085,12 @@ function renderMp(){
       return `<li><span>${id===L.host?'👑':'⚽'}</span><span class="nm">${esc(String(nm).slice(0,18))}${id===pid?' (jij)':''}</span><span class="tag ${rd(id)?'ok':''}">${!online?'offline':id===L.host?'host':rd(id)?'klaar':'wacht'}</span></li>`;
     }).join('');
     const nPool=qPool(L.cat,L.variant).length;
-    $('setVar').value=String(L.variant); $('setCount').value=String(L.count); $('setCat').value=L.cat; $('setTime').value=String(L.time);
-    ['setVar','setCount','setCat','setTime'].forEach(id=>$(id).disabled=!isHost);
+    $('setVar').value=String(L.variant); $('setCount').value=String(L.count); $('setCat').value=L.cat; $('setTime').value=String(L.time); $('setPlay').value=L.play;
+    ['setVar','setCount','setCat','setTime','setPlay'].forEach(id=>$(id).disabled=!isHost);
     const allReady = ids.filter(id=>on.has(id)||id===pid).every(rd);
     $('readyBtn').hidden=isHost; $('readyBtn').textContent = ready ? 'Toch niet klaar' : 'Ik ben klaar';
     $('startBtn').hidden=!isHost; $('startBtn').disabled = !allReady || nPool===0;
-    $('lbInfo').textContent = `${catName(L.cat)} · Top ${L.variant} · ${Math.min(L.count,nPool)} vragen` + (nPool<L.count?` (er zijn er ${nPool} beschikbaar)`:'') +
+    $('lbInfo').textContent = `${L.play==='hidden'?'Ieder voor zich':'Snelste wint'} · ${catName(L.cat)} · Top ${L.variant} · ${Math.min(L.count,nPool)} vragen` + (nPool<L.count?` (er zijn er ${nPool} beschikbaar)`:'') +
       (isHost ? (allReady ? ' · Iedereen is klaar!' : ' · Wachten tot iedereen klaar is…') : ' · De host start de quiz.');
     return;
   }
@@ -2075,6 +2101,8 @@ function renderBoard(){
   const st=standings(), top=st.length?st[0].score:0;
   $('gBoard').innerHTML = st.map(p=>`<span class="${p.score===top&&top>0?'lead':''} ${p.id===pid?'me':''}">${p.pos}. ${esc(p.name)}${p.id===pid?' (jij)':''} <b>${p.score}</b>${p.pos===1&&top>0?' 👑':''}</span>`).join('');
 }
+const pname = id => String((L&&L.players[id]&&L.players[id].name)||'Speler').slice(0,18);
+function myFoundSet(){ const s=new Set(localFound); ((L&&L.pf&&L.pf[pid])||[]).forEach(i=>s.add(i)); return s; }
 function curQ(){ const qi=L.qs[L.cur]; return Q[qi] ? {q:Q[qi], rows:rowsOf(Q[qi],L.variant)} : null; }
 function renderGame(){
   const c=curQ(); if(!c) return;
@@ -2083,6 +2111,17 @@ function renderGame(){
   $('gTitle').textContent=gq.t;
   $('gSub').textContent=catName(gq.c)+' · Top '+L.variant;
   $('gNote').textContent=gq.s||SUBS[gq.c]||'';
+  const hid=L.play==='hidden';
+  if(hid){
+    const mine=myFoundSet(), whoHas=i=>Object.entries(L.pf||{}).filter(([id,a])=>a.includes(i)).map(([id])=>id);
+    $('gCnt').textContent=`Jij: ${mine.size}/${gr.length} gevonden · de rest zie je pas na de vraag`;
+    $('gList').innerHTML = gr.map((e,i)=>{
+      const me=mine.has(i);
+      if(!L.reveal) return rowHtml(gq,e,i,me,me?'hit':'','');
+      const ids=whoHas(i); if(me&&!ids.includes(pid)) ids.push(pid); ids.sort((a,b)=>(b===pid)-(a===pid));
+      return rowHtml(gq,e,i,true,me?'hit':ids.length?'other':'miss',ids.length?'✓ '+ids.map(id=>id===pid?'jij':pname(id)).join(', '):'niemand');
+    }).join('');
+  } else {
   const nf=Object.keys(found).length;
   $('gCnt').textContent=`${nf}/${gr.length} gevonden`;
   $('gList').innerHTML = gr.map((e,i)=>{
@@ -2091,6 +2130,7 @@ function renderGame(){
     const by=f ? (f.by===pid?'✓ door jou':'✓ door '+who) : '';
     return rowHtml(gq,e,i,show,f?(f.by===pid?'hit':'other'):L.reveal?'miss':'',by);
   }).join('');
+  }
   $('gWrong').innerHTML=localWrong.map(w=>`<span>${esc(w)}</span>`).join('');
   $('gGuess').disabled = L.reveal;
   $('gHost').hidden=!isHost;
@@ -2115,6 +2155,22 @@ function renderEnd(){
   $('eSub').textContent = winners.length>1 && top>0 ? winners.map(w=>w.name).join(' en ')+` met ${top} punten` : `${L.qs.length} vragen · Top ${L.variant}`;
   $('eList').innerHTML = st.map(p=>`<li class="${p.score===top&&top>0?'win':''}"><span class="n">${p.pos}.</span><span class="nm">${esc(p.name)}${p.id===pid?' (jij)':''}</span><span class="v">${p.score} pt</span></li>`).join('');
   $('eHost').hidden=!isHost; $('eWait').hidden=isHost;
+  renderRecap();
+}
+function renderRecap(){
+  const H=(L.hist||[]).filter(h=>Q[h.qi]);
+  if(!H.length){ $('eRecap').innerHTML=''; return; }
+  $('eRecap').innerHTML = '<h3>Wie had wat?</h3>' + H.map((h,n)=>{
+    const q=Q[h.qi], rows=rowsOf(q,L.variant), got=h.got||{};
+    const mineN=(got[pid]||[]).length;
+    const items=rows.map((e,i)=>{
+      const ids=Object.keys(got).filter(id=>(got[id]||[]).includes(i));
+      ids.sort((a,b)=>(b===pid)-(a===pid));
+      const who=ids.length ? `<span class="who">${ids.map(id=>`<i class="${id===pid?'me':'ot'}">${esc(id===pid?'jij':pname(id))}</i>`).join('')}</span>` : `<span class="who"><i>niemand</i></span>`;
+      return rowHtml(q,e,i,true,ids.includes(pid)?'hit':ids.length?'other':'miss','').replace('</span><span class="v">',who+'</span><span class="v">');
+    }).join('');
+    return `<details${n===0?' open':''}><summary>${esc(q.t)}<span>jij ${mineN}/${rows.length}</span></summary><ol>${items}</ol></details>`;
+  }).join('');
 }
 
 // --- spelers: gokken ---
@@ -2129,6 +2185,15 @@ function mpGuess(g){
     m.textContent=`✗ ${g} staat er niet in`; m.className='bad'; renderGame(); return;
   }
   const idx=sameName(c.rows,i), found=L.found||{};
+  if(L.play==='hidden'){
+    const mine=myFoundSet();
+    if(idx.every(j=>mine.has(j))){ m.textContent=`${c.rows[i].n} had je al!`; m.className='info'; return; }
+    idx.forEach(j=>localFound.add(j));
+    const n=norm(c.rows[i].n);
+    if(!claims.some(x=>x[0]===L.gid&&x[1]===L.cur&&x[2]===n)){ claims.push([L.gid,L.cur,n]); pushPresence(); }
+    m.textContent=`✓ ${c.rows[i].n} staat op plek ${idx.map(j=>c.rows[j].r).join(' en ')}!`; m.className='ok';
+    renderGame(); if(isHost) hostProcess(); return;
+  }
   if(idx.every(j=>found[j])){ const by=found[idx[0]].by; m.textContent = by===pid ? `${c.rows[i].n} had je al!` : `${c.rows[i].n} is al geraden door ${(L.players[by]&&L.players[by].name)||'een ander'}`; m.className='info'; return; }
   const n=norm(c.rows[i].n);
   if(!claims.some(x=>x[0]===L.gid&&x[1]===L.cur&&x[2]===n)){ claims.push([L.gid,L.cur,n]); pushPresence(); }
@@ -2173,6 +2238,12 @@ function hostProcess(){
           if(!Array.isArray(cl)||cl[0]!==L.gid||cl[1]!==L.cur||typeof cl[2]!=='string') continue;
           const key=L.gid+'|'+L.cur+'|'+id+'|'+cl[2]; if(processed.has(key)) continue; processed.add(key);
           const i=findIn(c.rows,cl[2]); if(i<0) continue;
+          if(L.play==='hidden'){
+            const a=L.pf[id]=L.pf[id]||[];
+            if(!L.players[id]) L.players[id]={name:String(pr.nm||'Speler').slice(0,18),score:0};
+            for(const j of sameName(c.rows,i)) if(!a.includes(j)){ a.push(j); L.players[id].score=(L.players[id].score|0)+1; changed=true; }
+            continue;
+          }
           for(const j of sameName(c.rows,i)){
             if(L.found[j]) continue;
             L.found[j]={by:id,t:Date.now()};
@@ -2181,7 +2252,10 @@ function hostProcess(){
           }
         }
       }
-      if(Object.keys(L.found).length>=c.rows.length && !advTimer){ advTimer=setTimeout(()=>{ advTimer=null; hostNext(); },2500); }
+      const allDone = L.play==='hidden'
+        ? (()=>{ const on=onlineIds(); on.add(pid); const ids=Object.keys(L.players).filter(id=>on.has(id)); return ids.length>0 && ids.every(id=>(L.pf[id]||[]).length>=c.rows.length); })()
+        : Object.keys(L.found).length>=c.rows.length;
+      if(allDone && !advTimer){ advTimer=setTimeout(()=>{ advTimer=null; hostNext(); },2500); }
     }
   }
   // in de lobby: spelers die weg zijn uit de lijst halen
@@ -2214,7 +2288,7 @@ function hostStartGame(){
   for(const id of Object.keys(L.players)) if(!on.has(id)) delete L.players[id];
   Object.values(L.players).forEach(p=>p.score=0);
   L.gid=(L.gid|0)+1;
-  L.status='playing'; L.cur=0; L.found={}; L.reveal=false; L.ends=L.time?Date.now()+L.time*1000:0;
+  L.status='playing'; L.cur=0; L.found={}; L.pf={}; L.hist=[]; L.reveal=false; L.ends=L.time?Date.now()+L.time*1000:0;
   processed.clear(); hostWrite();
 }
 function hostReveal(){
@@ -2226,18 +2300,26 @@ function hostNext(){ // alles gevonden of host drukt op volgende: eerst antwoord
   if(!L||L.status!=='playing') return;
   if(!L.reveal) hostReveal(); else { clearTimeout(advTimer); advTimer=null; hostAdvance(); }
 }
+function archiveCur(){
+  if(!L||L.status!=='playing'||!Array.isArray(L.hist)||L.hist.length!==L.cur) return;
+  let got;
+  if(L.play==='hidden') got=JSON.parse(JSON.stringify(L.pf||{}));
+  else { got={}; Object.entries(L.found||{}).forEach(([i,f])=>{ (got[f.by]=got[f.by]||[]).push(+i); }); }
+  L.hist.push({qi:L.qs[L.cur], got});
+}
 function hostAdvance(){
   if(!isHost||!L||L.status!=='playing') return;
+  archiveCur();
   if(L.cur+1>=L.qs.length){ L.status='done'; L.reveal=false; L.ends=0; }
-  else { L.cur++; L.found={}; L.reveal=false; L.ends=L.time?Date.now()+L.time*1000:0; }
+  else { L.cur++; L.found={}; L.pf={}; L.reveal=false; L.ends=L.time?Date.now()+L.time*1000:0; }
   processed.clear(); hostWrite();
 }
 $('startBtn').addEventListener('click',hostStartGame);
 $('gNext').addEventListener('click',()=>{ if(L&&L.reveal){ clearTimeout(advTimer); advTimer=null; hostAdvance(); } else hostNext(); });
-$('gStop').addEventListener('click',()=>{ if(!isHost||!L) return; clearTimeout(advTimer); advTimer=null; L.status='done'; L.reveal=false; L.ends=0; hostWrite(); });
+$('gStop').addEventListener('click',()=>{ if(!isHost||!L) return; clearTimeout(advTimer); advTimer=null; archiveCur(); L.status='done'; L.reveal=false; L.ends=0; hostWrite(); });
 $('again').addEventListener('click',hostStartGame);
-$('toLobby').addEventListener('click',()=>{ if(!isHost||!L) return; L.status='lobby'; L.qs=[]; L.cur=0; L.found={}; L.reveal=false; L.ends=0; Object.values(L.players).forEach(p=>p.score=0); hostWrite(); });
-for(const [id,key,num] of [['setVar','variant',1],['setCount','count',1],['setCat','cat',0],['setTime','time',1]])
+$('toLobby').addEventListener('click',()=>{ if(!isHost||!L) return; L.status='lobby'; L.qs=[]; L.cur=0; L.found={}; L.pf={}; L.hist=[]; L.reveal=false; L.ends=0; Object.values(L.players).forEach(p=>p.score=0); hostWrite(); });
+for(const [id,key,num] of [['setVar','variant',1],['setCount','count',1],['setCat','cat',0],['setTime','time',1],['setPlay','play',0]])
   $(id).addEventListener('change',e=>{ if(!isHost||!L) return; L[key]=num?+e.target.value:e.target.value; hostWrite(); });
 
 // ---------- Start ----------
