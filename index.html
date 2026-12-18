@@ -76,6 +76,17 @@ li.miss .nm{color:#ff9aa6}
  background:repeating-linear-gradient(90deg,#1f7a3a 0 44px,#23883f 44px 88px);box-shadow:inset 0 0 80px #0008,0 12px 30px #0006}
 .hero svg.pitch{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.55}
 .hero>*{position:relative}
+.hero .stand{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 16px}
+.club{display:flex;flex-direction:column;gap:6px;background:#000b;border:1px solid #ffffff26;border-radius:14px;padding:10px;text-align:left}
+.club .top{display:flex;align-items:center;gap:8px}
+.club .badge{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:800 11px "Barlow Condensed",sans-serif;border:2px solid #fff}
+.club .top b{font-size:14px;line-height:1.1}
+.club .mid{display:flex;align-items:center;gap:8px}
+.club .pos{font:800 34px/1 "Barlow Condensed",sans-serif;color:var(--gold);flex:none}
+.club small{display:block;font-size:12px;color:#cfe3d4;line-height:1.25}
+.club .nx{border-top:1px solid #ffffff22;padding-top:6px;font-size:12px;color:#cfe3d4;line-height:1.3}
+.club .nx b{display:block;font-size:15px;color:#fff;font-family:"Barlow Condensed",sans-serif;font-weight:800;text-transform:uppercase;letter-spacing:.3px}
+.stand .asof{grid-column:1/-1;font-size:11px;color:#cfe3d4;text-align:center;margin-top:-2px}
 .hero .ball{width:74px;height:74px;margin:0 auto 6px;display:block;filter:drop-shadow(0 8px 6px #0007);animation:bounce 1.6s ease-in-out infinite}
 @keyframes bounce{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-14px) rotate(180deg)}}
 .hero h1{margin:0;font:800 clamp(44px,13vw,64px)/.9 "Barlow Condensed",sans-serif;letter-spacing:1px;text-shadow:0 3px 0 #0006}
@@ -153,7 +164,7 @@ li.other .by{color:#8fd0ff}
   <section id="home" hidden style="display:flex;flex-direction:column;gap:14px">
     <div class="hero">
       <svg class="pitch" viewBox="0 0 400 300" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="2.5"><rect x="8" y="8" width="384" height="284" rx="4"/><line x1="200" y1="8" x2="200" y2="292"/><circle cx="200" cy="150" r="46"/><rect x="8" y="85" width="52" height="130"/><rect x="340" y="85" width="52" height="130"/></g><circle cx="200" cy="150" r="4" fill="#fff"/></svg>
-      <svg class="ball" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" fill="#fff" stroke="#111" stroke-width="3"/><polygon points="50,30 69,44 62,66 38,66 31,44" fill="#111"/><g stroke="#111" stroke-width="3" fill="none"><path d="M50 30V5M69 44l22-8M62 66l14 20M38 66L24 86M31 44L9 36"/></g><path d="M5 40q6-12 14-18l12 22-10 8zM95 40q-6-12-14-18L69 44l10 8zM40 96q10 2 20 0l2-22H38z" fill="#111"/></svg>
+      <div class="stand" id="stand"></div>
       <h1>VOETBAL <b>TOP 10</b></h1>
       <p>Raad wie er in de lijst staat</p>
       <div class="score-strip"><span>Score <b id="hSc">0</b></span><span>·</span><span>Reeks <b id="hSt">0</b></span></div>
@@ -1815,11 +1826,30 @@ function setMode(m){
 setInterval(()=>{ if(mode==='mp' && L) renderMp(); },5000);
 
 // ---------- Beginscherm ----------
+// Huidige plek van de favoriete clubs (stand handmatig bijgewerkt)
+const CLUBS=[
+  {n:'Manchester United',k:'MU',bg:'#da291c',fg:'#ffe500',comp:'Premier League',pos:19,pts:11,pl:15,fx:[['2026-12-20','Arsenal',1],['2026-12-27','Nottingham Forest',0],['2026-12-30','Sunderland',0],['2027-01-02','Brighton',1],['2027-01-07','Newcastle United',0],['2027-01-10','Chelsea (FA Cup)',1],['2027-01-16','Aston Villa',1],['2027-01-20','Bayern München (CL)',0],['2027-01-24','Liverpool',0],['2027-01-27','Villarreal (CL)',1],['2027-02-01','Brentford',1]]},
+  {n:'sc Heerenveen',k:'SCH',bg:'#0a4fa3',fg:'#fff',comp:'Eredivisie',pos:3,pts:33,pl:16,fx:[['2026-12-19','FC Utrecht',1],['2027-01-09','AZ',1],['2027-01-16','Sparta Rotterdam',0],['2027-01-23','FC Twente',1],['2027-01-31','Ajax',0],['2027-02-13','Telstar',1]]}
+];
+const STAND_ASOF='Stand van 15 december 2026';
+function nextFx(c){
+  const today=new Date(); today.setHours(0,0,0,0);
+  const f=(c.fx||[]).find(([d])=>new Date(d+'T23:59:59')>=today);
+  if(!f) return '';
+  const d=new Date(f[0]+'T12:00:00');
+  const ds=d.toLocaleDateString('nl-NL',{weekday:'short',day:'numeric',month:'short'});
+  return `<div class="nx">Volgende tegenstander<b>${esc(f[1])}</b>${f[2]?'Thuis':'Uit'} · ${esc(ds)}</div>`;
+}
+function renderStand(){
+  $('stand').innerHTML = CLUBS.map(c=>`<div class="club"><div class="top"><span class="badge" style="background:${c.bg};color:${c.fg}">${c.k}</span><b>${esc(c.n)}</b></div><div class="mid"><span class="pos">${c.pos}e</span><span><small>${esc(c.comp)}</small><small>${c.pts} pnt · ${c.pl} gesp.</small></span></div>${nextFx(c)}</div>`).join('') + `<div class="asof">${STAND_ASOF}</div>`;
+}
+
 const ICONS={all:'🎲',bdo:'🏆',goals:'⚽',assists:'🎯',apps:'👟',club:'🏟️',rec:'📈',trans:'💶',tour:'🌍',land:'🧢',award:'🏅',geld:'💰',trainer:'📋'};
 function renderHome(){
   document.querySelectorAll('#hVar button').forEach(b=>b.setAttribute('aria-pressed', String(+b.dataset.v===variant)));
   $('tiles').innerHTML = CATS.map(([k,l])=>{ const n=qPool(k,variant).length;
     return `<button type="button" class="tile${k==='all'?' all':''}" data-c="${k}" ${n?'':'disabled'}><span class="ic">${ICONS[k]||'⚽'}</span><span><b>${k==='all'?'Alles door elkaar':esc(l)}</b><small>${n} ${n===1?'vraag':'vragen'}</small></span></button>`; }).join('');
+  renderStand();
   $('hSc').textContent=stats.score; $('hSt').textContent=stats.streak;
   $('hFoot').textContent = `${Q.length} vragen · ${CATS.length-1} categorieën · kleine typfouten tellen goed`;
 }
