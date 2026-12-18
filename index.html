@@ -38,7 +38,7 @@ input:disabled{opacity:.5}
 button{font:700 16px Barlow,sans-serif;border-radius:12px;min-height:48px;padding:0 16px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);cursor:pointer}
 button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 button.go{background:var(--gold);color:#1a1300;border-color:var(--gold)}
-.sug{position:absolute;left:0;right:0;top:54px;z-index:5;background:#f4f8ff;border-radius:12px;overflow-y:auto;max-height:min(330px,45vh);overscroll-behavior:contain;box-shadow:0 10px 30px #0008;display:none}
+.sug{position:absolute;left:0;right:0;top:54px;z-index:5;background:#f4f8ff;border-radius:12px;overflow-y:auto;overscroll-behavior:contain;box-shadow:0 10px 30px #0008;display:none}
 .sug button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid #dde6f3;color:#0a1626;border-radius:0;font-weight:600}
 #msg{min-height:22px;text-align:center;font-weight:700;font-size:15px}
 #msg.ok{color:var(--ok)}#msg.bad{color:var(--bad)}#msg.info{color:var(--mute)}
@@ -129,6 +129,9 @@ li.miss .nm{color:#ff9aa6}
 .who i{font-style:normal;font-size:11px;font-weight:700;border-radius:999px;padding:1px 7px;background:#22395a;color:var(--mute)}
 .who i.me{background:var(--ok);color:#06210f}
 .who i.ot{background:#1b3a5c;color:#8fd0ff}
+body.typing main{padding-bottom:70vh!important}
+.sug button{min-height:44px;touch-action:manipulation}
+.sug{-webkit-overflow-scrolling:touch;touch-action:pan-y}
 .sug .more{padding:10px 14px;font-size:13px;color:#5a6f8c;text-align:center}
 .mode.career{grid-column:1/-1;min-height:86px;border-color:#2fd27a;background:linear-gradient(160deg,#145a2a,#0a2414)}
 .mode.career strong{color:#7dffb0}
@@ -1865,19 +1868,40 @@ function sugList(v){
   hits.sort((a,b)=>a[1]-b[1]||a[0].localeCompare(b[0]));
   return {list:hits.slice(0,SUG_MAX), more:Math.max(0,hits.length-SUG_MAX)};
 }
+// maximaal 8 suggesties, en het scherm schuift mee zodat het hele menu boven het toetsenbord zichtbaar is
+const SUG_SHOW=8;
+function fitSug(inp,sug){
+  const vv=window.visualViewport, vh=vv?vv.height:innerHeight, vt=vv?vv.offsetTop:0;
+  sug.style.maxHeight='none';
+  let r=sug.getBoundingClientRect();
+  const over=r.bottom-(vt+vh)+8, room=inp.getBoundingClientRect().top-vt-8;
+  if(over>0 && room>0) window.scrollBy(0,Math.min(over,room));
+  r=sug.getBoundingClientRect();
+  const fit=vt+vh-r.top-8;
+  if(r.height>fit) sug.style.maxHeight=Math.max(140,fit)+'px';
+}
 // koppelt invoerveld + suggesties + formulier; onGuess krijgt de gekozen naam
 function wireInput(formId,inputId,sugId,onGuess){
   const inp=$(inputId), sug=$(sugId);
-  const hide=()=>{ sug.style.display='none'; sug.innerHTML=''; };
+  const hide=()=>{ sug.style.display='none'; sug.innerHTML=''; document.body.classList.remove('typing'); };
   inp.addEventListener('input',()=>{
-    const {list:l,more}=sugList(inp.value);
-    if(!l.length) return hide();
+    const {list:all,more:m0}=sugList(inp.value);
+    if(!all.length) return hide();
+    const l=all.slice(0,SUG_SHOW), more=m0+Math.max(0,all.length-SUG_SHOW);
     sug.innerHTML=l.map(([name])=>`<button type="button" data-n="${esc(name)}">${esc(name)}</button>`).join('') + (more?`<div class="more">+ ${more} spelers meer, typ verder</div>`:'');
     sug.scrollTop=0;
     sug.style.display='block';
+    document.body.classList.add('typing');
+    fitSug(inp,sug);
   });
-  inp.addEventListener('blur',()=>setTimeout(hide,150));
-  sug.addEventListener('pointerdown',e=>{ const b=e.target.closest('button'); if(b){ e.preventDefault(); hide(); inp.value=''; onGuess(b.dataset.n); } });
+  if(window.visualViewport) visualViewport.addEventListener('resize',()=>{ if(sug.style.display==='block') fitSug(inp,sug); });
+  // kiezen pas bij een echte tik (click): wie door de lijst scrolt, kiest niets
+  let touching=false;
+  sug.addEventListener('touchstart',()=>{ touching=true; },{passive:true});
+  sug.addEventListener('touchend',()=>{ setTimeout(()=>{ touching=false; },400); },{passive:true});
+  sug.addEventListener('mousedown',e=>e.preventDefault());
+  inp.addEventListener('blur',()=>setTimeout(()=>{ if(!touching && document.activeElement!==inp) hide(); },250));
+  sug.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; hide(); inp.value=''; onGuess(b.dataset.n); inp.focus({preventScroll:true}); });
   $(formId).addEventListener('submit',e=>{
     e.preventDefault();
     // Enter kiest de suggestie: exact dezelfde naam als die erbij staat, anders de bovenste
