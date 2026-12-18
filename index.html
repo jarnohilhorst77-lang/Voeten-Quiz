@@ -2008,7 +2008,7 @@ function nextFx(c){
   if(!f) return '';
   const d=new Date(f[0]);
   const ds=d.toLocaleDateString('nl-NL',{weekday:'short',day:'numeric',month:'short'})+' '+d.toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'});
-  return `<div class="nx"><span class="lb">Volgende wedstrijd</span><b>${esc(f[1])}</b>${f[2]?'Thuis':'Uit'} · ${esc(ds)}${f[3]?' · '+esc(f[3]):''}</div>`;
+  return `<div class="nx"><b>${esc(f[1])}</b>${f[2]?'Thuis':'Uit'} · ${esc(ds)}${f[3]?' · '+esc(f[3]):''}</div>`;
 }
 
 // Veld op echte verhoudingen (68 m breed), opnieuw getekend bij elke schermgrootte
@@ -2037,7 +2037,7 @@ if(window.ResizeObserver){ const h=document.querySelector('.hero'); if(h) new Re
 window.addEventListener('resize',drawPitch);
 function renderStand(){
   if(!$('stand')) return;
-  $('stand').innerHTML = CLUBS.map(c=>`<div class="club"><span class="badge big${LOGO_OK.has(logoUrl(c.id))?' has':''}" style="background:${c.bg};color:${c.fg}">${c.k}${LOGO_BAD.has(logoUrl(c.id))?'':`<img class="clogo" alt="" src="${logoUrl(c.id)}">`}</span><div class="rk"><span class="pos">${c.pos}<sup>e</sup></span><small>${esc(c.comp)}</small><small>${c.pts} pnt · ${c.pl} duels</small></div>${nextFx(c)}</div>`).join('') + `<div class="asof">${standLive?'🟢 ':''}${esc(standAsOf)}</div>`;
+  $('stand').innerHTML = CLUBS.map(c=>`<div class="club"><span class="badge big${LOGO_OK.has(logoUrl(c.id))?' has':''}" style="background:${c.bg};color:${c.fg}">${c.k}${LOGO_BAD.has(logoUrl(c.id))?'':`<img class="clogo" alt="" src="${logoUrl(c.id)}">`}</span><div class="rk"><span class="pos">${c.pos}<sup>e</sup></span><small>${esc(c.comp)}</small><small>${c.pts} pnt · ${c.pl} duels</small></div>${nextFx(c)}</div>`).join('') ;
 }
 // Live: stand en programma ophalen bij ESPN (geen sleutel nodig). Lukt het niet, dan blijft de reserve staan.
 const ESPN='https://site.api.espn.com/apis/';
