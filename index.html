@@ -1828,21 +1828,61 @@ setInterval(()=>{ if(mode==='mp' && L) renderMp(); },5000);
 // ---------- Beginscherm ----------
 // Huidige plek van de favoriete clubs (stand handmatig bijgewerkt)
 const CLUBS=[
-  {n:'Manchester United',k:'MU',bg:'#da291c',fg:'#ffe500',comp:'Premier League',pos:19,pts:11,pl:15,fx:[['2026-12-20','Arsenal',1],['2026-12-27','Nottingham Forest',0],['2026-12-30','Sunderland',0],['2027-01-02','Brighton',1],['2027-01-07','Newcastle United',0],['2027-01-10','Chelsea (FA Cup)',1],['2027-01-16','Aston Villa',1],['2027-01-20','Bayern München (CL)',0],['2027-01-24','Liverpool',0],['2027-01-27','Villarreal (CL)',1],['2027-02-01','Brentford',1]]},
-  {n:'sc Heerenveen',k:'SCH',bg:'#0a4fa3',fg:'#fff',comp:'Eredivisie',pos:3,pts:33,pl:16,fx:[['2026-12-19','FC Utrecht',1],['2027-01-09','AZ',1],['2027-01-16','Sparta Rotterdam',0],['2027-01-23','FC Twente',1],['2027-01-31','Ajax',0],['2027-02-13','Telstar',1]]}
+  {n:'Manchester United',k:'MU',bg:'#da291c',fg:'#ffe500',comp:'Premier League',lg:'eng.1',id:'360',cups:['uefa.champions','eng.fa','eng.league_cup'],pos:19,pts:11,pl:15,
+   fx:[['2026-12-20T16:30Z','Arsenal',0],['2026-12-27T16:30Z','Nottingham Forest',1],['2026-12-30T19:30Z','Sunderland',1],['2027-01-02T12:30Z','Brighton & Hove Albion',0],['2027-01-07T20:00Z','Newcastle United',1],['2027-01-10T16:30Z','Chelsea',0,'FA Cup'],['2027-01-16T17:30Z','Aston Villa',0],['2027-01-20T20:00Z','Bayern München',1,'Champions League'],['2027-01-24T16:30Z','Liverpool',1],['2027-01-27T20:00Z','Villarreal',0,'Champions League'],['2027-02-01T20:00Z','Brentford',0]]},
+  {n:'sc Heerenveen',k:'SCH',bg:'#0a4fa3',fg:'#fff',comp:'Eredivisie',lg:'ned.1',id:'146',cups:['ned.cup'],pos:3,pts:33,pl:16,
+   fx:[['2026-12-19T20:00Z','FC Utrecht',0],['2027-01-09T20:00Z','AZ',0],['2027-01-16T19:00Z','Sparta Rotterdam',1],['2027-01-23T19:00Z','FC Twente',0],['2027-01-31T11:15Z','Ajax',1],['2027-02-13T20:00Z','Telstar',0],['2027-02-20T20:00Z','Willem II',1],['2027-02-27T20:00Z','Excelsior',0]]}
 ];
-const STAND_ASOF='Stand van 15 december 2026';
+// "thuis" = 1, "uit" = 0. Bovenstaande stand is de reserve; de live stand komt van ESPN.
+let standAsOf='Stand van 18 december 2026', standLive=false;
+const CUPNAME={'uefa.champions':'Champions League','uefa.europa':'Europa League','eng.fa':'FA Cup','eng.league_cup':'League Cup','ned.cup':'KNVB Beker'};
 function nextFx(c){
-  const today=new Date(); today.setHours(0,0,0,0);
-  const f=(c.fx||[]).find(([d])=>new Date(d+'T23:59:59')>=today);
+  const now=Date.now()-2*3600e3;
+  const f=(c.fx||[]).filter(x=>Date.parse(x[0])>=now).sort((a,b)=>Date.parse(a[0])-Date.parse(b[0]))[0];
   if(!f) return '';
-  const d=new Date(f[0]+'T12:00:00');
-  const ds=d.toLocaleDateString('nl-NL',{weekday:'short',day:'numeric',month:'short'});
-  return `<div class="nx">Volgende tegenstander<b>${esc(f[1])}</b>${f[2]?'Thuis':'Uit'} · ${esc(ds)}</div>`;
+  const d=new Date(f[0]);
+  const ds=d.toLocaleDateString('nl-NL',{weekday:'short',day:'numeric',month:'short'})+' '+d.toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'});
+  return `<div class="nx">Volgende tegenstander<b>${esc(f[1])}</b>${f[2]?'Thuis':'Uit'}${f[3]?' · '+esc(f[3]):''} · ${esc(ds)}</div>`;
 }
 function renderStand(){
-  $('stand').innerHTML = CLUBS.map(c=>`<div class="club"><div class="top"><span class="badge" style="background:${c.bg};color:${c.fg}">${c.k}</span><b>${esc(c.n)}</b></div><div class="mid"><span class="pos">${c.pos}e</span><span><small>${esc(c.comp)}</small><small>${c.pts} pnt · ${c.pl} gesp.</small></span></div>${nextFx(c)}</div>`).join('') + `<div class="asof">${STAND_ASOF}</div>`;
+  if(!$('stand')) return;
+  $('stand').innerHTML = CLUBS.map(c=>`<div class="club"><div class="top"><span class="badge" style="background:${c.bg};color:${c.fg}">${c.k}</span><b>${esc(c.n)}</b></div><div class="mid"><span class="pos">${c.pos}e</span><span><small>${esc(c.comp)}</small><small>${c.pts} pnt · ${c.pl} gesp.</small></span></div>${nextFx(c)}</div>`).join('') + `<div class="asof">${standLive?'🟢 ':''}${esc(standAsOf)}</div>`;
 }
+// Live: stand en programma ophalen bij ESPN (geen sleutel nodig). Lukt het niet, dan blijft de reserve staan.
+const ESPN='https://site.api.espn.com/apis/';
+async function getJ(u){ const ctl=new AbortController(); const tm=setTimeout(()=>ctl.abort(),8000); try{ const r=await fetch(ESPN+u,{signal:ctl.signal}); if(!r.ok) throw 0; return await r.json(); } finally{ clearTimeout(tm); } }
+function applyLive(L){
+  let any=false;
+  CLUBS.forEach(c=>{ const x=L[c.id]; if(!x) return; if(x.pos){ c.pos=x.pos; c.pts=x.pts; c.pl=x.pl; any=true; } if(x.fx&&x.fx.length){ c.fx=x.fx; any=true; } });
+  if(any){ standLive=true; const d=new Date(L.t); standAsOf='Live stand · bijgewerkt '+d.toLocaleDateString('nl-NL',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'}); }
+}
+async function loadLive(){
+  const cached=store.get('liveStand',null);
+  if(cached && cached.t) applyLive(cached);
+  if(cached && Date.now()-cached.t < 10*60e3) return renderStand();
+  const L={t:Date.now()};
+  await Promise.all(CLUBS.map(async c=>{
+    const o={};
+    try{
+      const d=await getJ(`v2/sports/soccer/${c.lg}/standings`);
+      const en=(d.children||[]).flatMap(ch=>(ch.standings&&ch.standings.entries)||[]).find(e=>e.team&&String(e.team.id)===c.id);
+      if(en){ const st=Object.fromEntries((en.stats||[]).map(s=>[s.name,s.value])); if(st.rank){ o.pos=st.rank|0; o.pts=st.points|0; o.pl=st.gamesPlayed|0; } }
+    }catch(e){}
+    const fx=[];
+    await Promise.all([c.lg,...c.cups].map(async lg=>{ try{
+      const d=await getJ(`site/v2/sports/soccer/${lg}/teams/${c.id}/schedule?fixture=true`);
+      (d.events||[]).forEach(ev=>{ const cp=ev.competitions&&ev.competitions[0]; if(!cp) return;
+        const me=cp.competitors.find(x=>String(x.team.id)===c.id), op=cp.competitors.find(x=>String(x.team.id)!==c.id);
+        if(me&&op&&ev.date) fx.push([ev.date, op.team.displayName, me.homeAway==='home'?1:0, lg===c.lg?'':(CUPNAME[lg]||'')]); });
+    }catch(e){} }));
+    if(fx.length) o.fx=fx;
+    if(o.pos||o.fx) L[c.id]=o;
+  }));
+  if(CLUBS.some(c=>L[c.id])){ store.set('liveStand',L); applyLive(L); }
+  renderStand();
+}
+setTimeout(loadLive,300);
+setInterval(()=>{ if(!$('home').hidden) loadLive(); },10*60e3);
 
 const ICONS={all:'🎲',bdo:'🏆',goals:'⚽',assists:'🎯',apps:'👟',club:'🏟️',rec:'📈',trans:'💶',tour:'🌍',land:'🧢',award:'🏅',geld:'💰',trainer:'📋'};
 function renderHome(){
