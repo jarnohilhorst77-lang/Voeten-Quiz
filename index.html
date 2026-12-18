@@ -158,6 +158,15 @@ li.miss .nm{color:#ff9aa6}
 .club .badge .clogo{position:absolute;inset:-3px;width:calc(100% + 6px);height:calc(100% + 6px);object-fit:contain;opacity:0}
 .club .badge.has{background:transparent!important;border-color:transparent;color:transparent}
 .club .badge.has .clogo{opacity:1}
+/* top 10 in twee kolommen: 1-5 links, 6-10 rechts */
+ol.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-auto-flow:column;column-gap:6px}
+ol.two li{grid-template-columns:auto 22px minmax(0,1fr);gap:5px;padding:4px 7px;min-height:46px;align-items:center}
+ol.two li .n{font-size:15px;min-width:16px}
+ol.two li .f img{width:22px;height:16px}
+ol.two li .nm{white-space:normal;overflow-wrap:anywhere;font-size:14px;line-height:1.15;padding:2px 0}
+ol.two li .nm small{font-size:11px;line-height:1.15}
+ol.two li .v{grid-column:3;grid-row:2;font-size:13px;margin-top:-2px}
+ol.two li .by{font-size:11px}
 [hidden]{display:none!important}
 .seg{display:flex;background:var(--bg2);border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px}
 .seg button{min-height:36px;border:0;border-radius:999px;background:none;color:var(--mute);font-size:14px;padding:0 14px}
@@ -268,7 +277,7 @@ li.other .by{color:#8fd0ff}
     </form>
 
     <div id="msg" class="info" aria-live="polite"></div>
-    <ol id="list"></ol>
+    <ol id="list" class="two"></ol>
     <div class="wrong" id="wrong"></div>
 
     <div class="end" id="end" hidden>
@@ -355,7 +364,7 @@ li.other .by{color:#8fd0ff}
       </form>
       <div id="gMsg" class="info" aria-live="polite"></div>
       <div class="mystery" id="gMyst" hidden><div class="sil" id="gSil">?</div><div class="who2" id="gWho"></div><div class="small" id="gBy"></div></div>
-      <ol id="gList"></ol>
+      <ol id="gList" class="two"></ol>
       <div class="wrong" id="gWrong"></div>
       <div class="acts" id="gHost"><button id="gNext" type="button">Volgende vraag</button><button id="gStop" type="button">Quiz stoppen</button></div>
       <button id="gLeave" type="button">Lobby verlaten</button>
@@ -1825,6 +1834,7 @@ function wireInput(formId,inputId,sugId,onGuess){
     hide(); if(!pick.trim()) return; inp.value=''; onGuess(pick);
   });
 }
+function twoCols(el){ const n=el.children.length; el.style.gridTemplateRows=`repeat(${Math.max(1,Math.ceil(n/2))},auto)`; }
 function rowHtml(q,e,i,show,cls,by){
   const det = show && e.d ? `<small>${esc(e.d)}</small>` : '';
   const val = show && q.u ? esc(fmt(e.v,q.u)) : '';
@@ -1878,6 +1888,7 @@ function render(){
   $('sub').textContent = catName(q.c) + (variant===20?' · Top 20':'');
   $('note').textContent = q.s || SUBS[q.c] || '';
   $('list').innerHTML = rows.map((e,i)=>{ const hit=S.found.includes(i); return rowHtml(q,e,i,hit||S.over,hit?'hit':S.over?'miss':'',''); }).join('');
+  twoCols($('list'));
   $('cnt').textContent = `${S.found.length}/${rows.length} gevonden`;
   $('wrong').innerHTML = S.wrong.map(w=>`<span>${esc(w)}</span>`).join('');
   $('sc').textContent = stats.score; $('st').textContent = stats.streak;
@@ -3000,6 +3011,7 @@ function renderGame(){
     return rowHtml(gq,e,i,show,f?(f.by===pid?'hit':'other'):L.reveal?'miss':'',by);
   }).join('');
   }
+  twoCols($('gList'));
   $('gWrong').innerHTML=localWrong.map(w=>`<span>${esc(w)}</span>`).join('');
   $('gGuess').disabled = L.reveal;
   $('gHost').hidden=!isHost;
