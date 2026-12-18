@@ -183,20 +183,34 @@ ol.two li .by{font-size:11px}
 .hero .mode .ic{font-size:24px}
 .hero .mode strong{font-size:21px}
 /* indeling D: clubs klein bovenaan, drie grote balken; veld van onder naar boven */
-.hero{min-height:calc(100dvh - 60px);display:flex;flex-direction:column;justify-content:space-between;gap:12px}
+.hero{min-height:calc(100dvh - 2*var(--hp));display:flex;flex-direction:column;justify-content:space-between;gap:12px}
 .hero .stand{margin:0!important}.hero .modes{margin:0!important}
 #home>.foot{display:none}
 .score-strip{align-self:center}
 .hero .mode,.hero .mode.career{display:grid!important;grid-template-columns:auto 1fr!important;align-items:center!important;align-content:center!important;column-gap:14px!important;text-align:left!important}.hero .mode .ic{grid-row:1/3}.hero .mode strong{align-self:end;margin:0!important;min-width:0!important}.hero .mode .s{align-self:start}.hero .modes{flex:1;grid-template-columns:1fr!important;grid-auto-rows:1fr}.hero .mode,.hero .mode.career{min-height:0!important;flex-direction:row!important;gap:16px!important;justify-content:flex-start!important;text-align:left!important;padding:10px 18px!important}.hero .mode .ic{font-size:46px!important}.hero .mode strong{font-size:26px!important}.hero .mode .s{font-size:13px!important}
-.hero .stand{gap:6px!important}
-.club{flex-direction:row!important;flex-wrap:wrap;text-align:left!important;justify-content:flex-start!important;padding:8px!important;gap:6px!important;align-items:center!important}
-.club .badge.big{width:46px!important;height:46px!important;font-size:14px!important}
-.club .cn{display:none}
-.club .mid{justify-content:flex-start!important}
-.club .pos{font-size:28px!important}
-.club .nx{text-align:left}
 .hero .mode,.hero .mode.career{display:grid!important;grid-template-columns:auto 1fr!important;align-items:center!important;align-content:center!important;column-gap:14px!important;text-align:left!important}.hero .mode .ic{grid-row:1/3}.hero .mode strong{align-self:end;margin:0!important;min-width:0!important}.hero .mode .s{align-self:start}
 [hidden]{display:none!important}
+/* beginscherm op de telefoon: gelijke ruimte boven en onder het veld */
+:root{--hp:calc(12px + max(env(safe-area-inset-top),env(safe-area-inset-bottom)))}
+main:has(>#home:not([hidden])){padding-top:var(--hp)!important;padding-bottom:var(--hp)!important;min-height:0}
+main:has(>#home:not([hidden]))>header{display:none}
+#home{gap:0!important}
+/* clubkaarten: rustig en strak */
+#stand{gap:8px!important}
+#stand .club{display:grid!important;grid-template-columns:46px 1fr;column-gap:9px;row-gap:10px;align-items:center!important;text-align:left!important;padding:12px!important;
+ background:rgba(5,18,11,.72)!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border:1px solid #ffffff1f!important;border-radius:16px}
+#stand .badge.big{width:46px!important;height:46px!important;font-size:15px!important;border-width:2px}
+#stand .badge.big .clogo{inset:-4px;width:calc(100% + 8px);height:calc(100% + 8px)}
+#stand .cn{display:none}
+#stand .rk{display:flex;flex-direction:column;min-width:0}
+#stand .rk .pos{font:800 30px/1 "Barlow Condensed",sans-serif;color:#fff}
+#stand .rk .pos sup{font-size:15px;color:#ffffffb3;margin-left:1px;vertical-align:top;position:relative;top:3px}
+#stand .rk small{font-size:11.5px;color:#ffffffa6;line-height:1.25;white-space:nowrap}
+#stand .nx{grid-column:1/-1;border-top:1px solid #ffffff1a!important;padding-top:9px!important;font-size:11.5px;color:#ffffffa6;line-height:1.3;text-align:left}
+#stand .nx .lb{display:block;font-size:10px;letter-spacing:1.2px;text-transform:uppercase;color:#ffffff73;font-weight:700}
+#stand .nx b{display:block;font:700 17px/1.15 "Barlow Condensed",sans-serif;color:#fff;letter-spacing:.2px;text-transform:none;margin:2px 0 1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#stand .asof{font-size:10.5px;color:#ffffff8c;margin-top:0}
+
 .seg{display:flex;background:var(--bg2);border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px}
 .seg button{min-height:36px;border:0;border-radius:999px;background:none;color:var(--mute);font-size:14px;padding:0 14px}
 .seg button[aria-pressed=true]{background:var(--gold);color:#1a1300}
@@ -1988,11 +2002,11 @@ function nextFx(c){
   if(!f) return '';
   const d=new Date(f[0]);
   const ds=d.toLocaleDateString('nl-NL',{weekday:'short',day:'numeric',month:'short'})+' '+d.toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'});
-  return `<div class="nx">Volgende tegenstander<b>${esc(f[1])}</b>${f[2]?'Thuis':'Uit'}${f[3]?' · '+esc(f[3]):''} · ${esc(ds)}</div>`;
+  return `<div class="nx"><span class="lb">Volgende wedstrijd</span><b>${esc(f[1])}</b>${f[2]?'Thuis':'Uit'} · ${esc(ds)}${f[3]?' · '+esc(f[3]):''}</div>`;
 }
 function renderStand(){
   if(!$('stand')) return;
-  $('stand').innerHTML = CLUBS.map(c=>`<div class="club"><span class="badge big${LOGO_OK.has(logoUrl(c.id))?' has':''}" style="background:${c.bg};color:${c.fg}">${c.k}${LOGO_BAD.has(logoUrl(c.id))?'':`<img class="clogo" alt="" src="${logoUrl(c.id)}">`}</span><b class="cn">${esc(c.n)}</b><div class="mid"><span class="pos">${c.pos}e</span><span><small>${esc(c.comp)}</small><small>${c.pts} pnt · ${c.pl} gesp.</small></span></div>${nextFx(c)}</div>`).join('') + `<div class="asof">${standLive?'🟢 ':''}${esc(standAsOf)}</div>`;
+  $('stand').innerHTML = CLUBS.map(c=>`<div class="club"><span class="badge big${LOGO_OK.has(logoUrl(c.id))?' has':''}" style="background:${c.bg};color:${c.fg}">${c.k}${LOGO_BAD.has(logoUrl(c.id))?'':`<img class="clogo" alt="" src="${logoUrl(c.id)}">`}</span><div class="rk"><span class="pos">${c.pos}<sup>e</sup></span><small>${esc(c.comp)}</small><small>${c.pts} pnt · ${c.pl} duels</small></div>${nextFx(c)}</div>`).join('') + `<div class="asof">${standLive?'🟢 ':''}${esc(standAsOf)}</div>`;
 }
 // Live: stand en programma ophalen bij ESPN (geen sleutel nodig). Lukt het niet, dan blijft de reserve staan.
 const ESPN='https://site.api.espn.com/apis/';
