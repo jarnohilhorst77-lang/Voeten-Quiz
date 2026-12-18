@@ -212,7 +212,7 @@ li.other .by{color:#8fd0ff}
     </div>
     <div class="modes">
       <button type="button" class="mode solo" id="goSolo"><span class="ic">⚽</span><strong>Solo</strong><span class="s">Speel alleen, zo lang je wilt</span></button>
-      <button type="button" class="mode online" id="goOnline"><span class="ic">🏟️</span><strong>Online</strong><span class="s">Speel tegen vrienden met een code</span></button>
+      <button type="button" class="mode online" id="goOnline"><span class="ic">🏟️</span><strong>Online</strong><span class="s">Speel tegen je vrienden, zo lang zij willen</span></button>
       <button type="button" class="mode career" id="goCareer"><span class="ic">🕵️</span><strong>Raad de loopbaan</strong><span class="s">Welke speler hoort bij deze clubs?</span></button>
     </div>
     <div class="hsec"><h2>Kies je categorie</h2>
@@ -2112,7 +2112,156 @@ Joshua Zirkzee|NL|zirkzee|Bayern München>Parma (L)>Anderlecht (L)>Bologna>Manch
 Justin Kluivert|NL|justin kluivert|Ajax>AS Roma>RB Leipzig (L)>OGC Nice (L)>Valencia (L)>Bournemouth
 Luuk de Jong|NL|luuk de jong|FC Twente>Borussia Mönchengladbach>Newcastle United (L)>PSV>Sevilla>Barcelona (L)>PSV>FC Porto
 Raheem Sterling|EN|sterling|Liverpool>Manchester City>Chelsea>Arsenal (L)>Chelsea
-Mario Balotelli|IT|balotelli|Inter>Manchester City>AC Milan>Liverpool>AC Milan (L)>OGC Nice>Marseille>Brescia>Monza>Adana Demirspor>Sion>Adana Demirspor>Genoa`.split('\n').filter(Boolean).map(l=>{ const [n,c,al,path]=l.split('|'); return {n,c,al,path:path.split('>').map(x=>{ const loan=/ \(L\)$/.test(x); return {club:x.replace(/ \(L\)$/,''),loan}; })}; });
+Mario Balotelli|IT|balotelli|Inter>Manchester City>AC Milan>Liverpool>AC Milan (L)>OGC Nice>Marseille>Brescia>Monza>Adana Demirspor>Sion>Adana Demirspor>Genoa
+Ricardo Quaresma|PT|quaresma|Sporting CP>Barcelona>FC Porto>Inter>Chelsea (L)>Beşiktaş>Al-Ahli Dubai>FC Porto>Beşiktaş>Kasımpaşa>Vitória Guimarães
+Gennaro Gattuso|IT|gattuso,rino|Perugia>Rangers>Salernitana>AC Milan>Sion
+Filippo Inzaghi|IT|inzaghi,pippo|Piacenza>Leffe (L)>Hellas Verona (L)>Piacenza>Parma>Atalanta>Juventus>AC Milan
+Alessandro Del Piero|IT|del piero|Padova>Juventus>Sydney FC>Delhi Dynamos
+Fabio Cannavaro|IT|cannavaro|Napoli>Parma>Inter>Juventus>Real Madrid>Juventus>Al-Ahli Dubai
+Gianluca Zambrotta|IT|zambrotta|Como>Bari>Juventus>Barcelona>AC Milan>Chiasso
+Edinson Cavani|UY|cavani|Danubio>Palermo>Napoli>Paris Saint-Germain>Manchester United>Valencia>Boca Juniors
+Javier Pastore|AR|pastore|Huracán>Palermo>Paris Saint-Germain>AS Roma>Elche>Qatar SC
+Mauro Icardi|AR|icardi|Sampdoria>Inter>Paris Saint-Germain (L)>Paris Saint-Germain>Galatasaray (L)>Galatasaray
+Paulo Dybala|AR|dybala|Instituto>Palermo>Juventus>AS Roma
+Juan Mata|ES|mata|Real Madrid Castilla>Valencia>Chelsea>Manchester United>Galatasaray>Vissel Kobe>Western Sydney Wanderers
+Santi Cazorla|ES|cazorla|Villarreal>Recreativo Huelva>Villarreal>Málaga>Arsenal>Villarreal>Al-Sadd>Real Oviedo
+David Silva|ES|silva|Valencia>Eibar (L)>Celta de Vigo (L)>Valencia>Manchester City>Real Sociedad
+Jesús Navas|ES|navas|Sevilla>Manchester City>Sevilla
+Pedro|ES|pedro rodriguez|Barcelona>Chelsea>AS Roma>Lazio
+Fernando Llorente|ES|llorente|Athletic Bilbao>Juventus>Sevilla>Swansea City>Tottenham Hotspur>Napoli>Udinese>Eibar
+Roberto Soldado|ES|soldado|Real Madrid>Osasuna (L)>Getafe>Valencia>Tottenham Hotspur>Villarreal>Fenerbahçe>Granada>Levante
+Raúl|ES|raul,raul gonzalez|Real Madrid>Schalke 04>Al-Sadd>New York Cosmos
+Michael Carrick|EN|carrick|West Ham United>Swindon Town (L)>Birmingham City (L)>West Ham United>Tottenham Hotspur>Manchester United
+Peter Crouch|EN|crouch|Tottenham Hotspur>Queens Park Rangers>Portsmouth>Aston Villa>Norwich City (L)>Southampton>Liverpool>Portsmouth>Tottenham Hotspur>Stoke City>Burnley
+Jermain Defoe|EN|defoe|West Ham United>Bournemouth (L)>Tottenham Hotspur>Portsmouth>Tottenham Hotspur>Toronto FC>Sunderland>Bournemouth>Rangers (L)>Rangers>Sunderland
+Emile Heskey|EN|heskey|Leicester City>Liverpool>Birmingham City>Wigan Athletic>Aston Villa>Newcastle Jets>Bolton Wanderers
+Joe Cole|EN|joe cole|West Ham United>Chelsea>Liverpool>Lille (L)>West Ham United>Aston Villa>Coventry City>Tampa Bay Rowdies
+Owen Hargreaves|EN|hargreaves|Bayern München>Manchester United>Manchester City
+Daniel Sturridge|EN|sturridge|Manchester City>Chelsea>Bolton Wanderers (L)>Chelsea>Liverpool>West Bromwich Albion (L)>Trabzonspor>Perth Glory
+Theo Walcott|EN|walcott|Southampton>Arsenal>Everton>Southampton
+Danny Welbeck|EN|welbeck|Manchester United>Preston North End (L)>Sunderland (L)>Manchester United>Arsenal>Watford>Brighton
+Jack Wilshere|EN|wilshere|Arsenal>Bolton Wanderers (L)>Arsenal>Bournemouth (L)>West Ham United>Bournemouth>AGF
+Ross Barkley|EN|barkley|Everton>Sheffield Wednesday (L)>Leeds United (L)>Everton>Chelsea>Aston Villa (L)>OGC Nice>Luton Town>Aston Villa
+Alex Oxlade-Chamberlain|EN|oxlade chamberlain,ox|Southampton>Arsenal>Liverpool>Beşiktaş
+Adam Lallana|EN|lallana|Southampton>Bournemouth (L)>Southampton>Liverpool>Brighton>Southampton
+Glen Johnson|EN|glen johnson|West Ham United>Millwall (L)>Chelsea>Portsmouth>Liverpool>Stoke City
+Yaya Touré|CI|yaya,toure|Beveren>Metalurh Donetsk>Olympiacos>AS Monaco>Barcelona>Manchester City>Olympiacos>Qingdao Huanghai
+Kolo Touré|CI|kolo|ASEC Mimosas>Arsenal>Manchester City>Liverpool>Celtic
+Emmanuel Adebayor|TG|adebayor|Metz>AS Monaco>Arsenal>Manchester City>Real Madrid (L)>Tottenham Hotspur (L)>Tottenham Hotspur>Crystal Palace>İstanbul Başakşehir>Kayserispor>Olimpia
+Michael Essien|GH|essien|Bastia>Olympique Lyon>Chelsea>Real Madrid (L)>AC Milan>Panathinaikos>Persib Bandung>Sabail
+Mario Gómez|DE|gomez|VfB Stuttgart>Bayern München>Fiorentina>Beşiktaş (L)>Wolfsburg>VfB Stuttgart
+Lukas Podolski|DE|podolski,poldi|1. FC Köln>Bayern München>1. FC Köln>Arsenal>Inter (L)>Galatasaray>Vissel Kobe>Antalyaspor>Górnik Zabrze
+Marco Reus|DE|reus|Rot Weiss Ahlen>Borussia Mönchengladbach>Borussia Dortmund>LA Galaxy
+Mario Mandžukić|HR|mandzukic|NK Zagreb>Dinamo Zagreb>Wolfsburg>Bayern München>Atlético Madrid>Juventus>Al-Duhail>AC Milan
+Ivan Perišić|HR|perisic|Sochaux>Roeselare (L)>Club Brugge>Borussia Dortmund>Wolfsburg>Inter>Bayern München (L)>Inter>Tottenham Hotspur>Hajduk Split (L)>PSV
+Nemanja Vidić|RS|vidic|Red Star Belgrade>Spartak Subotica (L)>Red Star Belgrade>Spartak Moskou>Manchester United>Inter
+Branislav Ivanović|RS|ivanovic|OFK Beograd>Lokomotiv Moskou>Chelsea>Zenit>West Bromwich Albion
+Kalidou Koulibaly|SN|koulibaly|Metz>KRC Genk>Napoli>Chelsea>Al-Hilal
+Hatem Ben Arfa|FR|ben arfa|Olympique Lyon>Marseille>Newcastle United>Hull City (L)>OGC Nice>Paris Saint-Germain>Rennes>Bordeaux>Real Valladolid>Lille
+Samir Nasri|FR|nasri|Marseille>Arsenal>Manchester City>Sevilla (L)>Antalyaspor>West Ham United>Anderlecht
+Olivier Giroud|FR|giroud|Grenoble>Istres (L)>Tours>Montpellier>Arsenal>Chelsea>AC Milan>Los Angeles FC>Lille
+Franck Ribéry|FR|ribery|Boulogne>Alès>Brest>Metz>Galatasaray>Marseille>Bayern München>Fiorentina>Salernitana
+Dimitri Payet|FR|payet|Nantes>Saint-Étienne>Lille>Marseille>West Ham United>Marseille>Vasco da Gama
+Yohan Cabaye|FR|cabaye|Lille>Newcastle United>Paris Saint-Germain>Crystal Palace>Al-Nasr>Saint-Étienne
+Hugo Lloris|FR|lloris|OGC Nice>Olympique Lyon>Tottenham Hotspur>Los Angeles FC
+Blaise Matuidi|FR|matuidi|Troyes>Saint-Étienne>Paris Saint-Germain>Juventus>Inter Miami
+Patrice Evra|FR|evra|Marsala>Monza>OGC Nice>AS Monaco>Manchester United>Juventus>Marseille>West Ham United
+Louis Saha|FR|saha|Metz>Newcastle United (L)>Metz>Fulham>Manchester United>Everton>Tottenham Hotspur>Sunderland>Lazio
+Djibril Cissé|FR|cisse|Auxerre>Liverpool>Marseille (L)>Sunderland (L)>Panathinaikos>Lazio>Queens Park Rangers>Kuban Krasnodar>Al-Gharafa>Bastia
+Ludovic Giuly|FR|giuly|Olympique Lyon>AS Monaco>Barcelona>AS Roma>Paris Saint-Germain>AS Monaco>Lorient
+Robert Pirès|FR|pires|Metz>Marseille>Arsenal>Villarreal>Aston Villa>FC Goa
+Emmanuel Petit|FR|petit|AS Monaco>Arsenal>Barcelona>Chelsea
+Marcel Desailly|FR|desailly|Nantes>Marseille>AC Milan>Chelsea>Al-Gharafa>Qatar SC
+Lilian Thuram|FR|thuram|AS Monaco>Parma>Juventus>Barcelona
+Youri Djorkaeff|FR|djorkaeff|Grenoble>Strasbourg>AS Monaco>Paris Saint-Germain>Inter>1. FC Kaiserslautern>Bolton Wanderers>Blackburn Rovers>New York Red Bulls
+Eric Cantona|FR|cantona|Auxerre>Martigues (L)>Auxerre>Marseille>Bordeaux (L)>Montpellier (L)>Marseille>Nîmes>Leeds United>Manchester United
+John Heitinga|NL|heitinga|Ajax>Atlético Madrid>Everton>Fulham>Hertha BSC>Ajax
+Vincent Janssen|NL|janssen|Almere City>AZ>Tottenham Hotspur>Fenerbahçe (L)>Monterrey>Antwerp
+Davy Klaassen|NL|klaassen|Ajax>Everton>Werder Bremen>Ajax>Inter>Ajax
+Quincy Promes|NL|promes|FC Twente>Go Ahead Eagles (L)>FC Twente>Spartak Moskou>Sevilla>Ajax>Spartak Moskou
+Wout Weghorst|NL|weghorst|FC Emmen>Heracles Almelo>AZ>Wolfsburg>Burnley>Beşiktaş (L)>Manchester United (L)>Hoffenheim (L)>Ajax
+Teun Koopmeiners|NL|koopmeiners|AZ>Atalanta>Juventus
+Tijjani Reijnders|NL|reijnders|AZ>RKC Waalwijk (L)>PEC Zwolle (L)>AZ>AC Milan>Manchester City
+Micky van de Ven|NL|van de ven|FC Volendam>Wolfsburg>Tottenham Hotspur
+Jeremie Frimpong|NL|frimpong|Celtic>Bayer Leverkusen>Liverpool
+Sven Botman|NL|botman|Ajax>sc Heerenveen (L)>Lille>Newcastle United
+Noa Lang|NL|lang|Ajax>FC Twente (L)>Club Brugge (L)>Club Brugge>PSV>Napoli
+Brian Brobbey|NL|brobbey|Ajax>RB Leipzig>Ajax (L)>Ajax>Sunderland
+Santiago Giménez|MX|gimenez,bebote|Cruz Azul>Feyenoord>AC Milan
+Mohammed Kudus|GH|kudus|Nordsjælland>Ajax>West Ham United>Tottenham Hotspur
+Edson Álvarez|MX|edson,alvarez|Club América>Ajax>West Ham United>Fenerbahçe (L)
+Mats Wieffer|NL|wieffer|Excelsior>Feyenoord>Brighton
+Kasper Dolberg|DK|dolberg|Ajax>OGC Nice>Sevilla (L)>Hoffenheim (L)>Anderlecht>Ajax
+Lucas Moura|BR|lucas moura|São Paulo>Paris Saint-Germain>Tottenham Hotspur>São Paulo
+Oscar|BR|oscar dos santos|São Paulo>Internacional>Chelsea>Shanghai SIPG>São Paulo
+Fernandinho|BR|fernandinho|Athletico Paranaense>Shakhtar Donetsk>Manchester City>Athletico Paranaense
+Alexandre Pato|BR|pato|Internacional>AC Milan>Corinthians>São Paulo (L)>Chelsea (L)>Villarreal>Tianjin Quanjian>São Paulo>Orlando City
+Hulk|BR|hulk|Kawasaki Frontale>Consadole Sapporo (L)>Tokyo Verdy>FC Porto>Zenit>Shanghai SIPG>Atlético Mineiro
+Roberto Firmino|BR|firmino,bobby|Figueirense>Hoffenheim>Liverpool>Al-Ahli>Al-Sadd
+Casemiro|BR|casemiro|São Paulo>Real Madrid>FC Porto (L)>Real Madrid>Manchester United
+Fabinho|BR|fabinho|Fluminense>Rio Ave>Real Madrid (L)>AS Monaco (L)>AS Monaco>Liverpool>Al-Ittihad
+Gabriel Jesus|BR|jesus|Palmeiras>Manchester City>Arsenal
+Richarlison|BR|richarlison|América Mineiro>Fluminense>Watford>Everton>Tottenham Hotspur
+Diego Godín|UY|godin|Cerro>Nacional>Villarreal>Atlético Madrid>Inter>Cagliari>Atlético Mineiro>Vélez Sarsfield
+Federico Valverde|UY|valverde,fede|Peñarol>Real Madrid>Deportivo La Coruña (L)>Real Madrid
+Darwin Núñez|UY|darwin,nunez|Peñarol>Almería>Benfica>Liverpool>Al-Hilal
+Nicolás Otamendi|AR|otamendi|Vélez Sarsfield>FC Porto>Valencia>Atlético Mineiro (L)>Valencia>Manchester City>Benfica
+Pablo Zabaleta|AR|zabaleta|San Lorenzo>Espanyol>Manchester City>West Ham United
+Erik Lamela|AR|lamela|River Plate>AS Roma>Tottenham Hotspur>Sevilla>AEK Athene
+Rodrigo De Paul|AR|de paul|Racing Club>Valencia>Racing Club (L)>Udinese>Atlético Madrid>Inter Miami (L)
+Lautaro Martínez|AR|lautaro|Racing Club>Inter
+Julián Álvarez|AR|julian alvarez,la arana|River Plate>Manchester City>Atlético Madrid
+Enzo Fernández|AR|enzo|River Plate>Defensa y Justicia (L)>River Plate>Benfica>Chelsea
+Alexis Mac Allister|AR|mac allister|Argentinos Juniors>Brighton>Boca Juniors (L)>Brighton>Liverpool
+Emiliano Martínez|AR|dibu,emi martinez|Arsenal>Oxford United (L)>Sheffield Wednesday (L)>Rotherham United (L)>Wolverhampton Wanderers (L)>Getafe (L)>Reading (L)>Arsenal>Aston Villa
+Bruno Fernandes|PT|bruno|Novara>Udinese>Sampdoria>Sporting CP>Manchester United
+Bernardo Silva|PT|bernardo|Benfica>AS Monaco>Manchester City
+João Cancelo|PT|cancelo|Benfica>Valencia>Inter (L)>Juventus>Manchester City>Bayern München (L)>Barcelona (L)>Al-Hilal
+Ricardo Carvalho|PT|carvalho|FC Porto>Leça (L)>Vitória Setúbal (L)>Alverca (L)>FC Porto>Chelsea>Real Madrid>AS Monaco>Shanghai SIPG
+Deco|PT|anderson deco|Alverca>Salgueiros>FC Porto>Barcelona>Chelsea>Fluminense
+Nani|PT|nani|Sporting CP>Manchester United>Sporting CP (L)>Fenerbahçe>Valencia>Lazio (L)>Sporting CP>Orlando City>Venezia>Melbourne Victory>Adana Demirspor>Estrela Amadora
+Pepe|PT|pepe|Marítimo>FC Porto>Real Madrid>Beşiktaş>FC Porto
+João Félix|PT|felix|Benfica>Atlético Madrid>Chelsea (L)>Barcelona (L)>Chelsea>AC Milan (L)>Al-Nassr
+Rafael Leão|PT|leao|Sporting CP>Lille>AC Milan
+Diogo Jota|PT|jota|Paços de Ferreira>Atlético Madrid>FC Porto (L)>Wolverhampton Wanderers (L)>Wolverhampton Wanderers>Liverpool
+Henrikh Mkhitaryan|AM|mkhitaryan,micki|Pyunik>Metalurh Donetsk>Shakhtar Donetsk>Borussia Dortmund>Manchester United>Arsenal>AS Roma (L)>AS Roma>Inter
+Xherdan Shaqiri|CH|shaqiri|Basel>Bayern München>Inter>Stoke City>Liverpool>Olympique Lyon>Chicago Fire>Basel
+Granit Xhaka|CH|xhaka|Basel>Borussia Mönchengladbach>Arsenal>Bayer Leverkusen>Sunderland
+Yann Sommer|CH|sommer|Basel>Vaduz (L)>Grasshoppers (L)>Basel>Borussia Mönchengladbach>Bayern München>Inter
+Stephan Lichtsteiner|CH|lichtsteiner|Grasshoppers>Lille>Lazio>Juventus>Arsenal>Augsburg
+Marek Hamšík|SK|hamsik|Slovan Bratislava>Brescia>Napoli>Dalian Yifang>IFK Göteborg>Trabzonspor
+Jan Oblak|SI|oblak|Olimpija Ljubljana>Benfica>Beira-Mar (L)>Olhanense (L)>União de Leiria (L)>Rio Ave (L)>Benfica>Atlético Madrid
+Wojciech Szczęsny|PL|szczesny|Arsenal>Brentford (L)>Arsenal>AS Roma (L)>Juventus>Barcelona
+Arkadiusz Milik|PL|milik|Górnik Zabrze>Bayer Leverkusen>Augsburg (L)>Ajax>Napoli>Marseille (L)>Juventus
+Pierre-Emile Højbjerg|DK|hojbjerg|Bayern München>Augsburg (L)>Schalke 04 (L)>Southampton>Tottenham Hotspur>Marseille
+Andreas Christensen|DK|christensen|Chelsea>Borussia Mönchengladbach (L)>Chelsea>Barcelona
+Martin Ødegaard|NO|odegaard|Strømsgodset>Real Madrid>sc Heerenveen (L)>Vitesse (L)>Real Sociedad (L)>Arsenal (L)>Arsenal
+Dejan Kulusevski|SE|kulusevski|Atalanta>Parma (L)>Juventus>Tottenham Hotspur (L)>Tottenham Hotspur
+Alexander Isak|SE|isak|AIK>Borussia Dortmund>Willem II (L)>Real Sociedad>Newcastle United>Liverpool
+Viktor Gyökeres|SE|gyokeres|Brommapojkarna>Brighton>St. Pauli (L)>Swansea City (L)>Coventry City (L)>Coventry City>Sporting CP>Arsenal
+İlkay Gündoğan|DE|gundogan|VfL Bochum>1. FC Nürnberg>Borussia Dortmund>Manchester City>Barcelona>Manchester City>Galatasaray
+Leroy Sané|DE|sane|Schalke 04>Manchester City>Bayern München>Galatasaray
+Serge Gnabry|DE|gnabry|Arsenal>West Bromwich Albion (L)>Arsenal>Werder Bremen>Bayern München>Hoffenheim (L)>Bayern München
+Kai Havertz|DE|havertz|Bayer Leverkusen>Chelsea>Arsenal
+Timo Werner|DE|werner|VfB Stuttgart>RB Leipzig>Chelsea>RB Leipzig>Tottenham Hotspur (L)>San Jose Earthquakes
+Julian Draxler|DE|draxler|Schalke 04>Wolfsburg>Paris Saint-Germain>Benfica (L)>Al-Ahli
+André Schürrle|DE|schurrle|Mainz 05>Bayer Leverkusen>Chelsea>Wolfsburg>Borussia Dortmund>Fulham (L)>Spartak Moskou (L)
+Jérôme Boateng|DE|jerome boateng|Hertha BSC>Hamburger SV>Manchester City>Bayern München>Olympique Lyon>Salernitana>LASK
+Emre Can|DE|emre can|Bayern München>Bayer Leverkusen>Liverpool>Juventus>Borussia Dortmund (L)>Borussia Dortmund
+Leon Goretzka|DE|goretzka|VfL Bochum>Schalke 04>Bayern München
+Sami Khedira|DE|khedira|VfB Stuttgart>Real Madrid>Juventus>Hertha BSC
+Per Mertesacker|DE|mertesacker|Hannover 96>Werder Bremen>Arsenal
+Shinji Kagawa|JP|kagawa|Cerezo Osaka>Borussia Dortmund>Manchester United>Borussia Dortmund>Beşiktaş (L)>Real Zaragoza>PAOK>Sint-Truiden>Cerezo Osaka
+Takefusa Kubo|JP|kubo|FC Tokyo>Real Madrid>Mallorca (L)>Villarreal (L)>Getafe (L)>Mallorca (L)>Real Sociedad
+Park Ji-sung|KR|park|Kyoto Purple Sanga>PSV>Manchester United>Queens Park Rangers>PSV (L)
+Hakan Çalhanoğlu|TR|calhanoglu|Karlsruher SC>Hamburger SV>Bayer Leverkusen>AC Milan>Inter
+Arda Turan|TR|arda|Galatasaray>Manisaspor (L)>Galatasaray>Atlético Madrid>Barcelona>İstanbul Başakşehir (L)>Galatasaray
+Achraf Hakimi|MA|hakimi|Real Madrid>Borussia Dortmund (L)>Inter>Paris Saint-Germain
+Yassine Bounou|MA|bono,bounou|Wydad Casablanca>Atlético Madrid>Real Zaragoza (L)>Girona>Sevilla (L)>Sevilla>Al-Hilal
+Sofyan Amrabat|MA|amrabat|FC Utrecht>Feyenoord>Club Brugge>Hellas Verona>Fiorentina>Manchester United (L)>Fenerbahçe (L)>Fenerbahçe>Real Betis (L)
+Victor Osimhen|NG|osimhen|Wolfsburg>Charleroi (L)>Lille>Napoli>Galatasaray (L)>Galatasaray
+Nwankwo Kanu|NG|kanu|Ajax>Inter>Arsenal>West Bromwich Albion>Portsmouth
+Jay-Jay Okocha|NG|okocha|Borussia Neunkirchen>Eintracht Frankfurt>Fenerbahçe>Paris Saint-Germain>Bolton Wanderers>Qatar SC>Hull City`.split('\n').filter(Boolean).map(l=>{ const [n,c,al,path]=l.split('|'); return {n,c,al,path:path.split('>').map(x=>{ const loan=/ \(L\)$/.test(x); return {club:x.replace(/ \(L\)$/,''),loan}; })}; });
 const CLUBC = Object.fromEntries(`AC Milan|#c8102e|#111|ACM
 AS Monaco|#e2001a|#fff|ASM
 AS Roma|#8e1f2f|#f0bc42|ROM
@@ -2232,7 +2381,12 @@ function clubStyle(name){
   return {bg:`hsl(${h%360},55%,38%)`, fg:'#fff', s};
 }
 const LOGO_ID = Object.fromEntries(`1. FC Kaiserslautern|130
+1. FC Köln|122
+1. FC Nürnberg|269
 AC Milan|103
+AEK Athene|887
+AGF|7853
+AIK|994
 AS Monaco|174
 AS Roma|104
 AZ|140
@@ -2244,22 +2398,32 @@ Al-Hilal|929
 Al-Ittihad|2276
 Al-Nassr|817
 Al-Shabab|793
+Almere City|5291
+Almería|6832
+Alverca|21613
 Anderlecht|441
 Antalyaspor|3794
 Antwerp|17544
+Argentinos Juniors|3
 Arsenal|359
 Aston Villa|362
+Atalanta|105
+Athletic Bilbao|93
 Atlético Madrid|1068
 Atlético Mineiro|7632
+Augsburg|3841
 Auxerre|172
 Bahia|9967
 Barcelona|83
+Bari|106
 Basel|989
+Bastia|173
 Bayer Leverkusen|131
 Bayern München|132
 Benfica|1929
 Beşiktaş|1895
 Birmingham City|392
+Blackburn Rovers|365
 Boavista|2256
 Boca Juniors|5
 Bologna|107
@@ -2270,20 +2434,34 @@ Borussia Mönchengladbach|268
 Botafogo|6086
 Boulogne|7869
 Bournemouth|349
+Brentford|337
 Brescia|108
+Brest|6997
+Brighton|331
+Brommapojkarna|8221
+Burnley|379
 Caen|2927
+Cagliari|2925
 Cardiff City|347
+Celta de Vigo|85
 Celtic|256
 Cerezo Osaka|7109
+Cerro|5490
+Charleroi|3616
 Charlton Athletic|372
 Chelsea|363
 Chicago Fire|182
+Club América|227
+Club Brugge|570
 Colo-Colo|2688
 Como|2572
 Corinthians|874
+Coventry City|388
+Cruz Azul|218
 Cruzeiro|2022
 Crystal Palace|384
 DC United|193
+Danubio|4817
 De Graafschap|144
 Defensa y Justicia|8950
 Deportivo La Coruña|90
@@ -2291,15 +2469,22 @@ Derby County|374
 Dinamo Zagreb|597
 Eibar|3752
 Eintracht Frankfurt|125
+Elche|3751
 Espanyol|88
+Estrela Amadora|3715
 Estudiantes|8
 Everton|368
+Excelsior|2566
 FC Den Bosch|271
+FC Emmen|3707
+FC Goa|18003
 FC Groningen|145
 FC Midtjylland|572
 FC Porto|437
+FC Tokyo|3384
 FC Twente|152
 FC Utrecht|153
+FC Volendam|2727
 FC Zwolle|2565
 Fenerbahçe|436
 Feyenoord|142
@@ -2310,20 +2495,36 @@ Fortuna Sittard|143
 Fulham|370
 Galatasaray|432
 Genoa|3263
+Getafe|2922
 Girona|9812
 Go Ahead Eagles|3706
+Granada|3747
+Grasshoppers|492
+Grenoble|6994
 Grêmio|6273
 Guingamp|171
 Hajduk Split|489
 Hamburger SV|127
+Hannover 96|2428
+Hellas Verona|119
+Heracles Almelo|3708
 Hertha BSC|129
+Hoffenheim|7911
+Hull City|306
+Huracán|10
+IFK Göteborg|2556
 Independiente|11
+Instituto|2975
 Inter|110
 Inter Miami|20232
 Internacional|1936
 Juventus|111
 KRC Genk|938
+Karlsruher SC|4471
+Kawasaki Frontale|7112
+Kayserispor|3643
 LA Galaxy|187
+LASK|4411
 Las Palmas|98
 Lazio|112
 Le Havre|3236
@@ -2336,89 +2537,155 @@ Levante|1538
 Leyton Orient|309
 Lille|166
 Liverpool|364
+Lokomotiv Moskou|442
+Lorient|273
 Los Angeles FC|18966
+Luton Town|301
 Mainz 05|2950
 Mallorca|84
 Malmö FF|2720
 Manchester City|382
 Manchester United|360
+Manisaspor|7649
 Marseille|176
+Marítimo|552
 Melbourne City|11143
+Melbourne Victory|5328
 Metz|177
 Middlesbrough|369
 Millonarios|5484
 Millwall|391
 Molde|2715
+Monterrey|220
+Montpellier|274
 Montreal Impact|9720
 Monza|4007
 Mumbai City|18002
 Málaga|99
 NAC Breda|141
 Nacional|2684
+Nantes|165
 Napoli|114
 New York City FC|17606
 New York Red Bulls|190
+Newcastle Jets|5323
 Newcastle United|361
 Newell's Old Boys|14
+Nordsjælland|3101
 Norwich City|381
 Nottingham Forest|393
+Novara|3954
+Nîmes|7730
 OGC Nice|2502
+Olhanense|3712
 Olympiacos|435
 Olympique Lyon|167
 Orlando City|12011
+Osasuna|97
+Oxford United|311
+PAOK|605
+PEC Zwolle|2565
 PSV|148
 Pachuca|234
+Padova|3952
+Palermo|2923
+Palmeiras|2029
+Panathinaikos|443
 Paris Saint-Germain|160
 Parma|115
+Paços de Ferreira|3713
+Perth Glory|5322
+Perugia|116
 Peñarol|2683
 Portsmouth|385
 Preston North End|394
 Pumas UNAM|233
+Queens Park Rangers|334
 Querétaro|222
 RB Leipzig|11420
 RB Salzburg|2790
 RBC Roosendaal|150
 RKC Waalwijk|155
+Racing Club|15
 Rangers|257
 Rayo Vallecano|101
+Reading|338
 Real Betis|244
 Real Madrid|86
+Real Madrid Castilla|86
+Real Oviedo|92
 Real Sociedad|89
+Real Valladolid|95
 Real Zaragoza|91
+Recreativo Huelva|2571
+Red Star Belgrade|2290
 Reggina|117
 Rennes|169
+Rio Ave|3822
 River Plate|16
+Roeselare|6745
 Rosario Central|17
+Rotherham United|402
 SC Cambuur|3736
+Saint-Étienne|178
+Salernitana|3240
 Sampdoria|2734
 San Diego FC|22529
+San Jose Earthquakes|191
+San Lorenzo|18
 Santos|2674
 Sassuolo|3997
 Schalke 04|133
 Sevilla|243
+Shakhtar Donetsk|493
 Shanghai Shenhua|977
+Sheffield Wednesday|399
+Sint-Truiden|936
 Sion|3076
+Slovan Bratislava|521
+Sochaux|272
 Southampton|376
 Sparta Praag|433
 Sparta Rotterdam|151
+Spartak Moskou|1941
 Sporting CP|2250
 Sporting Gijón|3788
+St. Pauli|270
 Stoke City|336
+Strasbourg|180
+Sunderland|366
 Swansea City|318
+Sydney FC|5327
 São Paulo|2026
 Telstar|3735
 Tenerife|245
+Tokyo Verdy|3393
+Toronto FC|7318
 Tottenham Hotspur|367
+Trabzonspor|997
+Troyes|170
+Udinese|118
 Valencia|94
 Vasco da Gama|3454
+Venezia|17530
+VfB Stuttgart|134
+VfL Bochum|121
 Villarreal|102
 Vissel Kobe|7477
 Vitesse|154
+Vitória Guimarães|5309
+Vitória Setúbal|5308
+Vélez Sarsfield|21
+Watford|395
 Werder Bremen|137
 West Bromwich Albion|383
 West Ham United|371
+Western Sydney Wanderers|13696
+Wigan Athletic|350
 Willem II|156
 Wolfsburg|138
+Wolverhampton Wanderers|380
+Zenit|2533
 sc Heerenveen|146
 İstanbul Başakşehir|7914`.split('\n').filter(Boolean).map(l=>l.split('|')));
 const logoUrl = id => `https://a.espncdn.com/i/teamlogos/soccer/500/${id}.png`;
@@ -2874,10 +3141,18 @@ async function hostWrite(){
   renderMp();
 }
 function hostCheck(){ if(isHost) hostProcess(); }
+// de host onthoudt wat al gespeeld is, zodat dezelfde vraag/speler pas terugkomt als alles een keer geweest is
 function pickQs(){
-  const pool=L.game==='career' ? CAREERS.map((_,i)=>i) : qPool(L.cat,L.variant);
+  const car=L.game==='career', key=car?'seenCareer':'seenQ';
+  const pool=car ? CAREERS.map((_,i)=>i) : qPool(L.cat,L.variant);
   for(let i=pool.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[pool[i],pool[j]]=[pool[j],pool[i]]}
-  return pool.slice(0,Math.min(L.count,pool.length));
+  const n=Math.min(L.count,pool.length);
+  let seen=new Set(store.get(key,[]));
+  let fresh=pool.filter(i=>!seen.has(i));
+  if(fresh.length<n){ seen=new Set(); fresh=pool.slice(); }
+  const pick=fresh.slice(0,n);
+  pick.forEach(i=>seen.add(i)); store.set(key,[...seen]);
+  return pick;
 }
 function hostStartGame(){
   if(!isHost) return;
