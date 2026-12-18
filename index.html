@@ -167,6 +167,21 @@ ol.two li .nm{white-space:normal;overflow-wrap:anywhere;font-size:14px;line-heig
 ol.two li .nm small{font-size:11px;line-height:1.15}
 ol.two li .v{grid-column:3;grid-row:2;font-size:13px;margin-top:-2px}
 ol.two li .by{font-size:11px}
+
+/* beginscherm: clubs groot, knoppen in het veld */
+.hero{padding:18px 12px 16px!important}
+.hero .stand{margin:0 0 14px!important}
+.club{align-items:center!important;text-align:center!important;padding:12px 8px!important}
+.club .badge.big{width:84px;height:84px;font-size:24px;border-width:3px}
+.club .badge.big .clogo{inset:-6px;width:calc(100% + 12px);height:calc(100% + 12px)}
+.club .cn{font-size:15px;line-height:1.15;margin-top:2px}
+.club .mid{justify-content:center}
+.club .nx{width:100%}
+.hero .modes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.hero .mode{min-height:96px;padding:10px 12px;background-color:#000a}
+.hero .mode.career{grid-column:1/-1;min-height:70px}
+.hero .mode .ic{font-size:24px}
+.hero .mode strong{font-size:21px}
 [hidden]{display:none!important}
 .seg{display:flex;background:var(--bg2);border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px}
 .seg button{min-height:36px;border:0;border-radius:999px;background:none;color:var(--mute);font-size:14px;padding:0 14px}
@@ -215,14 +230,12 @@ li.other .by{color:#8fd0ff}
     <div class="hero">
       <svg class="pitch" viewBox="0 0 400 300" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="2.5"><rect x="8" y="8" width="384" height="284" rx="4"/><line x1="200" y1="8" x2="200" y2="292"/><circle cx="200" cy="150" r="46"/><rect x="8" y="85" width="52" height="130"/><rect x="340" y="85" width="52" height="130"/></g><circle cx="200" cy="150" r="4" fill="#fff"/></svg>
       <div class="stand" id="stand"></div>
-      <h1>VOETBAL <b>TOP 10</b></h1>
-      <p>Raad wie er in de lijst staat</p>
+      <div class="modes">
+        <button type="button" class="mode solo" id="goSolo"><span class="ic">⚽</span><strong>Solo</strong><span class="s">Speel alleen, zo lang je wilt</span></button>
+        <button type="button" class="mode online" id="goOnline"><span class="ic">🏟️</span><strong>Online</strong><span class="s">Speel tegen je vrienden, zo lang zij willen</span></button>
+        <button type="button" class="mode career" id="goCareer"><span class="ic">🕵️</span><strong>Raad de loopbaan</strong><span class="s">Welke speler hoort bij deze clubs?</span></button>
+      </div>
       <div class="score-strip"><span>Score <b id="hSc">0</b></span><span>·</span><span>Reeks <b id="hSt">0</b></span></div>
-    </div>
-    <div class="modes">
-      <button type="button" class="mode solo" id="goSolo"><span class="ic">⚽</span><strong>Solo</strong><span class="s">Speel alleen, zo lang je wilt</span></button>
-      <button type="button" class="mode online" id="goOnline"><span class="ic">🏟️</span><strong>Online</strong><span class="s">Speel tegen je vrienden, zo lang zij willen</span></button>
-      <button type="button" class="mode career" id="goCareer"><span class="ic">🕵️</span><strong>Raad de loopbaan</strong><span class="s">Welke speler hoort bij deze clubs?</span></button>
     </div>
     <div class="hsec"><h2>Kies je categorie</h2>
       <div class="seg" id="hVar" style="flex:none"><button type="button" data-v="10" aria-pressed="true">Top 10</button><button type="button" data-v="20" aria-pressed="false">Top 20</button></div>
@@ -1960,7 +1973,7 @@ function nextFx(c){
 }
 function renderStand(){
   if(!$('stand')) return;
-  $('stand').innerHTML = CLUBS.map(c=>`<div class="club"><div class="top"><span class="badge crest2${LOGO_OK.has(logoUrl(c.id))?' has':''}" style="background:${c.bg};color:${c.fg}">${c.k}${LOGO_BAD.has(logoUrl(c.id))?'':`<img class="clogo" alt="" src="${logoUrl(c.id)}">`}</span><b>${esc(c.n)}</b></div><div class="mid"><span class="pos">${c.pos}e</span><span><small>${esc(c.comp)}</small><small>${c.pts} pnt · ${c.pl} gesp.</small></span></div>${nextFx(c)}</div>`).join('') + `<div class="asof">${standLive?'🟢 ':''}${esc(standAsOf)}</div>`;
+  $('stand').innerHTML = CLUBS.map(c=>`<div class="club"><span class="badge big${LOGO_OK.has(logoUrl(c.id))?' has':''}" style="background:${c.bg};color:${c.fg}">${c.k}${LOGO_BAD.has(logoUrl(c.id))?'':`<img class="clogo" alt="" src="${logoUrl(c.id)}">`}</span><b class="cn">${esc(c.n)}</b><div class="mid"><span class="pos">${c.pos}e</span><span><small>${esc(c.comp)}</small><small>${c.pts} pnt · ${c.pl} gesp.</small></span></div>${nextFx(c)}</div>`).join('') + `<div class="asof">${standLive?'🟢 ':''}${esc(standAsOf)}</div>`;
 }
 // Live: stand en programma ophalen bij ESPN (geen sleutel nodig). Lukt het niet, dan blijft de reserve staan.
 const ESPN='https://site.api.espn.com/apis/';
