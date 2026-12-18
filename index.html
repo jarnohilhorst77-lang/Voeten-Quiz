@@ -1914,7 +1914,10 @@ function wireInput(formId,inputId,sugId,onGuess){
   sug.addEventListener('touchstart',()=>{ touching=true; },{passive:true});
   sug.addEventListener('touchend',()=>{ setTimeout(()=>{ touching=false; },400); },{passive:true});
   sug.addEventListener('mousedown',e=>e.preventDefault());
-  inp.addEventListener('blur',()=>setTimeout(()=>{ if(!touching && document.activeElement!==inp) hide(); },250));
+  // toetsenbord weg (invoer verliest focus): de lijst blijft open, zodat je rustig verder kunt scrollen en kiezen.
+  // Hij sluit pas als je buiten het invulveld en de lijst tikt.
+  document.addEventListener('pointerdown',e=>{ if(SUG_OPEN===sug && !sug.contains(e.target) && !e.target.closest('#'+formId)) hide(); });
+  inp.addEventListener('focus',()=>{ if(inp.value.trim() && SUG_OPEN!==sug) update(); });
   sug.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; hide(); inp.value=''; onGuess(b.dataset.n); inp.focus({preventScroll:true}); });
   $(formId).addEventListener('submit',e=>{
     e.preventDefault();
