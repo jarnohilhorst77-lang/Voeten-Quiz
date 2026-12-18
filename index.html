@@ -222,6 +222,9 @@ main:has(>#home:not([hidden]))>header{display:none}
 #stand .av.lost img{border-color:#e5484d}
 #stand .av .mini{position:absolute;right:-6px;bottom:-6px;width:22px;height:22px;border-radius:50%;border:2px solid #fff;display:grid;place-items:center;font:800 8px "Barlow Condensed",sans-serif}
 #stand .club:has(.av) .badge{display:none!important}
+#stand .club:has(.av){grid-template-columns:1fr 46px}
+#stand .club:has(.av) .av{grid-column:2;grid-row:1;justify-self:end}
+#stand .club:has(.av) .rk{grid-column:1;grid-row:1;min-width:0}
 #stand .asof{font-size:10.5px;color:#ffffff8c;margin-top:0}
 
 .seg{display:flex;background:var(--bg2);border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px}
