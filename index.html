@@ -150,6 +150,14 @@ li.miss .nm{color:#ff9aa6}
 .hints button{min-height:40px;font-size:14px}
 .hintout{text-align:center;color:var(--gold);font-weight:700;min-height:20px;display:flex;gap:8px;justify-content:center;align-items:center}
 .hintout img{width:28px;height:21px;border-radius:3px}
+.crest{position:relative;width:58px;height:66px;display:grid;place-items:center}
+.crest .clogo{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .2s}
+.crest.has .clogo{opacity:1}
+.crest.has .shield{visibility:hidden}
+.club .badge{position:relative}
+.club .badge .clogo{position:absolute;inset:-3px;width:calc(100% + 6px);height:calc(100% + 6px);object-fit:contain;opacity:0}
+.club .badge.has{background:transparent!important;border-color:transparent;color:transparent}
+.club .badge.has .clogo{opacity:1}
 [hidden]{display:none!important}
 .seg{display:flex;background:var(--bg2);border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px}
 .seg button{min-height:36px;border:0;border-radius:999px;background:none;color:var(--mute);font-size:14px;padding:0 14px}
@@ -1931,7 +1939,7 @@ function nextFx(c){
 }
 function renderStand(){
   if(!$('stand')) return;
-  $('stand').innerHTML = CLUBS.map(c=>`<div class="club"><div class="top"><span class="badge" style="background:${c.bg};color:${c.fg}">${c.k}</span><b>${esc(c.n)}</b></div><div class="mid"><span class="pos">${c.pos}e</span><span><small>${esc(c.comp)}</small><small>${c.pts} pnt · ${c.pl} gesp.</small></span></div>${nextFx(c)}</div>`).join('') + `<div class="asof">${standLive?'🟢 ':''}${esc(standAsOf)}</div>`;
+  $('stand').innerHTML = CLUBS.map(c=>`<div class="club"><div class="top"><span class="badge crest2" style="background:${c.bg};color:${c.fg}">${c.k}<img class="clogo" alt="" src="${logoUrl(c.id)}"></span><b>${esc(c.n)}</b></div><div class="mid"><span class="pos">${c.pos}e</span><span><small>${esc(c.comp)}</small><small>${c.pts} pnt · ${c.pl} gesp.</small></span></div>${nextFx(c)}</div>`).join('') + `<div class="asof">${standLive?'🟢 ':''}${esc(standAsOf)}</div>`;
 }
 // Live: stand en programma ophalen bij ESPN (geen sleutel nodig). Lukt het niet, dan blijft de reserve staan.
 const ESPN='https://site.api.espn.com/apis/';
@@ -2223,7 +2231,206 @@ function clubStyle(name){
   const s=(words.length>1?words.slice(0,3).map(w=>w[0]).join(''):words[0].slice(0,3)).toUpperCase();
   return {bg:`hsl(${h%360},55%,38%)`, fg:'#fff', s};
 }
+const LOGO_ID = Object.fromEntries(`1. FC Kaiserslautern|130
+AC Milan|103
+AS Monaco|174
+AS Roma|104
+AZ|140
+Adana Demirspor|20765
+Ajax|139
+Al-Ahli|8346
+Al-Ettifaq|8363
+Al-Hilal|929
+Al-Ittihad|2276
+Al-Nassr|817
+Al-Shabab|793
+Anderlecht|441
+Antalyaspor|3794
+Antwerp|17544
+Arsenal|359
+Aston Villa|362
+Atlético Madrid|1068
+Atlético Mineiro|7632
+Auxerre|172
+Bahia|9967
+Barcelona|83
+Basel|989
+Bayer Leverkusen|131
+Bayern München|132
+Benfica|1929
+Beşiktaş|1895
+Birmingham City|392
+Boavista|2256
+Boca Juniors|5
+Bologna|107
+Bolton Wanderers|358
+Bordeaux|159
+Borussia Dortmund|124
+Borussia Mönchengladbach|268
+Botafogo|6086
+Boulogne|7869
+Bournemouth|349
+Brescia|108
+Caen|2927
+Cardiff City|347
+Celtic|256
+Cerezo Osaka|7109
+Charlton Athletic|372
+Chelsea|363
+Chicago Fire|182
+Colo-Colo|2688
+Como|2572
+Corinthians|874
+Cruzeiro|2022
+Crystal Palace|384
+DC United|193
+De Graafschap|144
+Defensa y Justicia|8950
+Deportivo La Coruña|90
+Derby County|374
+Dinamo Zagreb|597
+Eibar|3752
+Eintracht Frankfurt|125
+Espanyol|88
+Estudiantes|8
+Everton|368
+FC Den Bosch|271
+FC Groningen|145
+FC Midtjylland|572
+FC Porto|437
+FC Twente|152
+FC Utrecht|153
+FC Zwolle|2565
+Fenerbahçe|436
+Feyenoord|142
+Fiorentina|109
+Flamengo|819
+Fluminense|3445
+Fortuna Sittard|143
+Fulham|370
+Galatasaray|432
+Genoa|3263
+Girona|9812
+Go Ahead Eagles|3706
+Grêmio|6273
+Guingamp|171
+Hajduk Split|489
+Hamburger SV|127
+Hertha BSC|129
+Independiente|11
+Inter|110
+Inter Miami|20232
+Internacional|1936
+Juventus|111
+KRC Genk|938
+LA Galaxy|187
+Las Palmas|98
+Lazio|112
+Le Havre|3236
+Le Mans|2697
+Lech Poznań|2990
+Leeds United|357
+Leganés|17534
+Leicester City|375
+Levante|1538
+Leyton Orient|309
+Lille|166
+Liverpool|364
+Los Angeles FC|18966
+Mainz 05|2950
+Mallorca|84
+Malmö FF|2720
+Manchester City|382
+Manchester United|360
+Marseille|176
+Melbourne City|11143
+Metz|177
+Middlesbrough|369
+Millonarios|5484
+Millwall|391
+Molde|2715
+Montreal Impact|9720
+Monza|4007
+Mumbai City|18002
+Málaga|99
+NAC Breda|141
+Nacional|2684
+Napoli|114
+New York City FC|17606
+New York Red Bulls|190
+Newcastle United|361
+Newell's Old Boys|14
+Norwich City|381
+Nottingham Forest|393
+OGC Nice|2502
+Olympiacos|435
+Olympique Lyon|167
+Orlando City|12011
+PSV|148
+Pachuca|234
+Paris Saint-Germain|160
+Parma|115
+Peñarol|2683
+Portsmouth|385
+Preston North End|394
+Pumas UNAM|233
+Querétaro|222
+RB Leipzig|11420
+RB Salzburg|2790
+RBC Roosendaal|150
+RKC Waalwijk|155
+Rangers|257
+Rayo Vallecano|101
+Real Betis|244
+Real Madrid|86
+Real Sociedad|89
+Real Zaragoza|91
+Reggina|117
+Rennes|169
+River Plate|16
+Rosario Central|17
+SC Cambuur|3736
+Sampdoria|2734
+San Diego FC|22529
+Santos|2674
+Sassuolo|3997
+Schalke 04|133
+Sevilla|243
+Shanghai Shenhua|977
+Sion|3076
+Southampton|376
+Sparta Praag|433
+Sparta Rotterdam|151
+Sporting CP|2250
+Sporting Gijón|3788
+Stoke City|336
+Swansea City|318
+São Paulo|2026
+Telstar|3735
+Tenerife|245
+Tottenham Hotspur|367
+Valencia|94
+Vasco da Gama|3454
+Villarreal|102
+Vissel Kobe|7477
+Vitesse|154
+Werder Bremen|137
+West Bromwich Albion|383
+West Ham United|371
+Willem II|156
+Wolfsburg|138
+sc Heerenveen|146
+İstanbul Başakşehir|7914`.split('\n').filter(Boolean).map(l=>l.split('|')));
+const logoUrl = id => `https://a.espncdn.com/i/teamlogos/soccer/500/${id}.png`;
+// lukt een logo niet (offline of geblokkeerd), dan blijft het schildje in clubkleuren staan
+document.addEventListener('error',e=>{ const im=e.target; if(im && im.tagName==='IMG' && im.classList.contains('clogo')){ im.remove(); } },true);
+document.addEventListener('load',e=>{ const im=e.target; if(im && im.tagName==='IMG' && im.classList.contains('clogo')){ const w=im.closest('.crest,.badge'); if(w) w.classList.add('has'); } },true);
 function shield(name){
+  const id=LOGO_ID[name];
+  const sh=shieldOnly(name);
+  return id ? `<span class="crest">${sh}<img class="clogo" alt="" loading="lazy" src="${logoUrl(id)}"></span>` : sh;
+}
+function shieldOnly(name){
   const c=clubStyle(name), light=/^#f|^#fff/i.test(c.bg);
   return `<span class="shield" style="background:${c.bg};color:${c.fg};${light?'box-shadow:inset 0 0 0 2px #0003;':''}">${esc(c.s)}</span>`;
 }
