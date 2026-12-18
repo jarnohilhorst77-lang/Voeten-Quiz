@@ -237,13 +237,18 @@ li.other .by{color:#8fd0ff}
       </div>
       <div class="score-strip"><span>Score <b id="hSc">0</b></span><span>·</span><span>Reeks <b id="hSt">0</b></span></div>
     </div>
+    <div class="foot" id="hFoot"></div>
+  </section>
+
+
+  <!-- ================= SOLO: CATEGORIE KIEZEN ================= -->
+  <section id="pick" hidden style="display:flex;flex-direction:column;gap:12px">
     <div class="hsec"><h2>Kies je categorie</h2>
       <div class="seg" id="hVar" style="flex:none"><button type="button" data-v="10" aria-pressed="true">Top 10</button><button type="button" data-v="20" aria-pressed="false">Top 20</button></div>
     </div>
     <div class="tiles" id="tiles"></div>
-    <div class="foot" id="hFoot"></div>
+    <div class="foot">Je kunt tijdens het spel altijd van categorie wisselen</div>
   </section>
-
 
   <!-- ================= RAAD DE LOOPBAAN ================= -->
   <section id="career" hidden style="display:flex;flex-direction:column;gap:12px">
@@ -1943,9 +1948,9 @@ let mode='solo';
 function setMode(m){
   mode=m;
   document.querySelectorAll('#modeSeg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===m)));
-  $('home').hidden = m!=='home'; $('career').hidden = m!=='career'; $('solo').hidden = m!=='solo'; $('mp').hidden = m!=='mp';
+  $('home').hidden = m!=='home'; $('pick').hidden = m!=='pick'; $('career').hidden = m!=='career'; $('solo').hidden = m!=='solo'; $('mp').hidden = m!=='mp';
   document.querySelector('header').hidden = m==='home';
-  if(m==='home') renderHome();
+  if(m==='home'||m==='pick') renderHome();
   if(m==='career') careerShow();
   window.scrollTo(0,0);
   if(m==='mp') mpInit();
@@ -2787,7 +2792,7 @@ $('cGive').addEventListener('click',()=>{ if(C.over) return; C.over=true; C.won=
 $('cNext').addEventListener('click',()=>{ let {deck,pos}=C; pos++; if(pos>=deck.length){ deck=cDeck(); pos=0; } C=cFresh(deck,pos); cSay('',''); cRender(); cSave(); $('cGuess').focus(); });
 $('goCareer').addEventListener('click',()=>setMode('career'));
 $('homeBtn').addEventListener('click',()=>setMode('home'));
-$('goSolo').addEventListener('click',()=>setMode('solo'));
+$('goSolo').addEventListener('click',()=>setMode('pick'));
 $('goOnline').addEventListener('click',()=>setMode('mp'));
 document.querySelector('.logo').addEventListener('click',()=>setMode('home'));
 document.querySelector('.logo').addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); setMode('home'); } });
