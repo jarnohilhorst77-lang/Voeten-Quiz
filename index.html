@@ -1866,35 +1866,43 @@ function sugList(v){
   }
   sugPrev={n,cand};
   hits.sort((a,b)=>a[1]-b[1]||a[0].localeCompare(b[0]));
-  return {list:hits.slice(0,SUG_MAX), more:Math.max(0,hits.length-SUG_MAX)};
+  return {list:hits, more:0};
 }
-// maximaal 8 suggesties, en het scherm schuift mee zodat het hele menu boven het toetsenbord zichtbaar is
-const SUG_SHOW=8;
+// het menu is 8 spelers hoog; daarbinnen scroll je door alle treffers. Het scherm schuift mee zodat het menu boven het toetsenbord past
+const SUG_SHOW=8, SUG_ROW=44, SUG_CHUNK=60;
 function fitSug(inp,sug){
   const vv=window.visualViewport, vh=vv?vv.height:innerHeight, vt=vv?vv.offsetTop:0;
-  sug.style.maxHeight='none';
+  const want=Math.min(sug.scrollHeight, SUG_SHOW*SUG_ROW);
+  sug.style.maxHeight=want+'px';
   let r=sug.getBoundingClientRect();
   const over=r.bottom-(vt+vh)+8, room=inp.getBoundingClientRect().top-vt-8;
   if(over>0 && room>0) window.scrollBy(0,Math.min(over,room));
   r=sug.getBoundingClientRect();
   const fit=vt+vh-r.top-8;
-  if(r.height>fit) sug.style.maxHeight=Math.max(140,fit)+'px';
+  if(want>fit) sug.style.maxHeight=Math.max(140,fit)+'px';
 }
 // koppelt invoerveld + suggesties + formulier; onGuess krijgt de gekozen naam
 function wireInput(formId,inputId,sugId,onGuess){
   const inp=$(inputId), sug=$(sugId);
   const hide=()=>{ sug.style.display='none'; sug.innerHTML=''; document.body.classList.remove('typing'); };
   inp.addEventListener('input',()=>{
-    const {list:all,more:m0}=sugList(inp.value);
+    const {list:all}=sugList(inp.value);
     if(!all.length) return hide();
-    const l=all.slice(0,SUG_SHOW), more=m0+Math.max(0,all.length-SUG_SHOW);
-    sug.innerHTML=l.map(([name])=>`<button type="button" data-n="${esc(name)}">${esc(name)}</button>`).join('') + (more?`<div class="more">+ ${more} spelers meer, typ verder</div>`:'');
+    cur=all; shown=0; sug.innerHTML=''; addChunk();
     sug.scrollTop=0;
     sug.style.display='block';
     document.body.classList.add('typing');
     fitSug(inp,sug);
   });
   if(window.visualViewport) visualViewport.addEventListener('resize',()=>{ if(sug.style.display==='block') fitSug(inp,sug); });
+  // alle treffers, in stukjes toegevoegd tijdens het scrollen (blijft soepel, ook bij duizenden namen)
+  let cur=[], shown=0;
+  function addChunk(){
+    const part=cur.slice(shown, shown+SUG_CHUNK); if(!part.length) return;
+    sug.insertAdjacentHTML('beforeend', part.map(([name])=>`<button type="button" data-n="${esc(name)}">${esc(name)}</button>`).join(''));
+    shown+=part.length;
+  }
+  sug.addEventListener('scroll',()=>{ if(sug.scrollTop+sug.clientHeight > sug.scrollHeight-SUG_ROW*10) addChunk(); },{passive:true});
   // kiezen pas bij een echte tik (click): wie door de lijst scrolt, kiest niets
   let touching=false;
   sug.addEventListener('touchstart',()=>{ touching=true; },{passive:true});
