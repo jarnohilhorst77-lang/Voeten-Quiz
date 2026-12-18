@@ -1841,7 +1841,17 @@ let stats = store.get('stats',{score:0,streak:0});
 let cat = store.get('cat','all'); if(!CATS.some(c=>c[0]===cat)) cat='all';
 let variant = store.get('variant',10)===20 ? 20 : 10;
 let S, rows, q;
-function newDeck(){ const d=qPool(cat,variant); for(let i=d.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[d[i],d[j]]=[d[j],d[i]]} return d; }
+// Geheugen per apparaat: welke vragen/spelers je al gehad hebt (op titel/naam, zodat het blijft kloppen als er vragen bijkomen).
+// Nieuwe komen eerst; daarna wat je het langst geleden had.
+const hkey=s=>{ let h=5381; for(const ch of s) h=((h*33)^ch.charCodeAt(0))>>>0; return h.toString(36); };
+const SEEN={q:store.get('seen_q',{}), c:store.get('seen_c',{})};
+function markSeen(type,k){ if(!k) return; SEEN[type][k]=Date.now(); store.set('seen_'+type,SEEN[type]); }
+function freshOrder(type,ids,keyOf,others){
+  const r=ids.map(i=>{ const k=keyOf(i); return [i,(others&&others.get(k)||0)+(SEEN[type][k]?1:0),SEEN[type][k]||0,Math.random()]; });
+  r.sort((a,b)=>a[1]-b[1]||a[2]-b[2]||a[3]-b[3]); return r.map(x=>x[0]);
+}
+const qKey=i=>Q[i]?hkey(Q[i].t):'';
+function newDeck(){ return freshOrder('q',qPool(cat,variant),qKey); }
 function fresh(deck,pos){ return {deck,pos,qi:deck[pos],v:variant,found:[],wrong:[],over:false}; }
 function soloStart(data){
   S = data && data.S ? data.S : store.get('state', null);
@@ -1857,7 +1867,7 @@ function nextQ(){
 function restartSolo(){ let d=newDeck(); if(!d.length){ cat='all'; store.set('cat',cat); renderCats(); d=newDeck(); } S=fresh(d,0); say('','info'); load(); }
 function setCat(c){ cat=c; store.set('cat',cat); renderCats(); restartSolo(); }
 function setVariant(v){ variant=v; store.set('variant',v); renderVar(); renderCats(); restartSolo(); }
-function load(){ q=Q[S.qi]; rows=rowsOf(q,variant); render(); save(); }
+function load(){ q=Q[S.qi]; rows=rowsOf(q,variant); markSeen('q',qKey(S.qi)); render(); save(); }
 function save(){ store.set('state',S); store.set('stats',stats); }
 function renderCats(){
   $('cats').innerHTML = CATS.map(([k,l])=>{ const n=qPool(k,variant).length; return `<button type="button" data-c="${k}" aria-pressed="${k===cat}" ${n?'':'disabled'}>${esc(l)}</button>`; }).join('');
@@ -2707,7 +2717,8 @@ function shieldOnly(name){
 }
 let cstats = store.get('cstats',{score:0,streak:0});
 let C = store.get('cstate',null);
-function cDeck(){ const d=CAREERS.map((_,i)=>i); for(let i=d.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[d[i],d[j]]=[d[j],d[i]]} return d; }
+const cKey=i=>CAREERS[i]?hkey(CAREERS[i].n):'';
+function cDeck(){ return freshOrder('c',CAREERS.map((_,i)=>i),cKey); }
 function cFresh(deck,pos){ return {deck,pos,ci:deck[pos],hints:[],wrong:[],over:false,won:false}; }
 function careerShow(){
   if(!C || !Array.isArray(C.deck) || C.deck.length!==CAREERS.length || !CAREERS[C.ci]) C=cFresh(cDeck(),0);
@@ -2717,7 +2728,7 @@ function cSave(){ store.set('cstate',C); store.set('cstats',cstats); }
 function cRender(){
   const P=CAREERS[C.ci];
   $('cProg').textContent=`Speler ${C.pos+1} van ${CAREERS.length}`;
-  if($('cPath').dataset.k!==String(C.ci)+'|'+C.pos){ $('cPath').dataset.k=String(C.ci)+'|'+C.pos; $('cPath').innerHTML=P.path.map((x,i)=>(i?'<span class="arr" aria-hidden="true">→</span>':'')+`<div class="cl">${shield(x.club)}<b>${esc(x.club)}</b>${x.loan?'<small>(H)</small>':''}</div>`).join(''); }
+  if($('cPath').dataset.k!==String(C.ci)+'|'+C.pos){ $('cPath').dataset.k=String(C.ci)+'|'+C.pos; markSeen('c',cKey(C.ci)); $('cPath').innerHTML=P.path.map((x,i)=>(i?'<span class="arr" aria-hidden="true">→</span>':'')+`<div class="cl">${shield(x.club)}<b>${esc(x.club)}</b>${x.loan?'<small>(H)</small>':''}</div>`).join(''); }
   $('cSil').textContent = C.over ? (C.won?'✓':'✗') : '?';
   $('cSil').className = 'sil'+(C.over&&C.won?' ok':'');
   $('cWho').innerHTML = C.over ? `${flag(P.c)}<span>${esc(P.n)}</span>` : '';
@@ -2859,7 +2870,7 @@ $('takeHost').addEventListener('click',async()=>{ if(!L) return; const nl=JSON.p
 
 function pushPresence(){
   if(!gRoom) return;
-  gRoom.presence({pid, nm:myName, rd:ready, cl:claims.slice(-25)}).catch(()=>{});
+  gRoom.presence({pid, nm:myName, rd:ready, cl:claims.slice(-25), sq:Object.keys(SEEN.q), sc:Object.keys(SEEN.c)}).catch(()=>{});
 }
 
 // --- snapshot van de lobby (iedereen) ---
@@ -2878,7 +2889,7 @@ function onLobby(d){
   if(isHost && !wasHost) hostAfterLoad();
   // nieuwe vraag of nieuwe status: lokale gokken leeg
   if(L.cur!==lastCur || L.status!==lastStatus){
-    if(L.status==='playing' && (L.cur!==lastCur || lastStatus!=='playing')){ claims=[]; localWrong=[]; localFound=new Set(); $('gMsg').textContent=''; clearGuess(); pushPresence(); }
+    if(L.status==='playing' && (L.cur!==lastCur || lastStatus!=='playing')){ claims=[]; localWrong=[]; localFound=new Set(); $('gMsg').textContent=''; clearGuess(); { const qi=L.qs[L.cur]; if(L.game==='career') markSeen('c',cKey(qi)); else markSeen('q',qKey(qi)); } pushPresence(); }
     if(L.status==='lobby' && lastStatus && lastStatus!=='lobby'){ ready=false; claims=[]; pushPresence(); }
     lastCur=L.cur; lastStatus=L.status;
   }
@@ -3141,18 +3152,13 @@ async function hostWrite(){
   renderMp();
 }
 function hostCheck(){ if(isHost) hostProcess(); }
-// de host onthoudt wat al gespeeld is, zodat dezelfde vraag/speler pas terugkomt als alles een keer geweest is
+// de host kiest eerst vragen/spelers die nog niemand in de lobby gehad heeft (iedereen stuurt zijn geheugen mee)
 function pickQs(){
-  const car=L.game==='career', key=car?'seenCareer':'seenQ';
+  const car=L.game==='career', type=car?'c':'q', keyOf=car?cKey:qKey;
   const pool=car ? CAREERS.map((_,i)=>i) : qPool(L.cat,L.variant);
-  for(let i=pool.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[pool[i],pool[j]]=[pool[j],pool[i]]}
-  const n=Math.min(L.count,pool.length);
-  let seen=new Set(store.get(key,[]));
-  let fresh=pool.filter(i=>!seen.has(i));
-  if(fresh.length<n){ seen=new Set(); fresh=pool.slice(); }
-  const pick=fresh.slice(0,n);
-  pick.forEach(i=>seen.add(i)); store.set(key,[...seen]);
-  return pick;
+  const others=new Map();
+  for(const p of peersNow()){ const a=p.presence&&p.presence[car?'sc':'sq']; if(Array.isArray(a)) a.slice(0,2000).forEach(k=>{ if(typeof k==='string') others.set(k,(others.get(k)||0)+1); }); }
+  return freshOrder(type,pool,keyOf,others).slice(0,Math.min(L.count,pool.length));
 }
 function hostStartGame(){
   if(!isHost) return;
