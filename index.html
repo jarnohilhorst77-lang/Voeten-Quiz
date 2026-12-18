@@ -165,6 +165,11 @@ li.other .by{color:#8fd0ff}
       <p class="small" id="mpConn">Verbinden…</p>
     </div>
 
+    <div id="hostGone" class="card" hidden style="border-color:var(--gold)">
+      <p class="warn">De host is weg. Zonder host gaat het spel niet verder.</p>
+      <button class="go" id="takeHost" type="button">Word jij de host</button>
+    </div>
+
     <!-- lobby -->
     <div id="mpLobby" class="card" hidden>
       <p style="text-align:center">Lobbycode</p>
@@ -213,6 +218,7 @@ li.other .by{color:#8fd0ff}
       <ol id="gList"></ol>
       <div class="wrong" id="gWrong"></div>
       <div class="acts" id="gHost"><button id="gNext" type="button">Volgende vraag</button><button id="gStop" type="button">Quiz stoppen</button></div>
+      <button id="gLeave" type="button">Lobby verlaten</button>
     </div>
 
     <!-- end -->
@@ -1364,6 +1370,7 @@ function setMode(m){
   $('solo').hidden = m!=='solo'; $('mp').hidden = m!=='mp';
   if(m==='mp') mpInit();
 }
+setInterval(()=>{ if(mode==='mp' && L) renderMp(); },5000);
 $('modeSeg').addEventListener('click',e=>{ const b=e.target.closest('button'); if(b) setMode(b.dataset.m); });
 
 // ================= ONLINE MULTIPLAYER =================
@@ -1434,6 +1441,7 @@ async function joinLobby(c, silent){
     if(code!==c) return;
     if(!snap.metadata.fromCache){ gotServer=true; clearTimeout(to); }
     if(!snap.exists){ if(!snap.metadata.fromCache){ if(!silent) mpErr('Lobby '+c+' bestaat niet.'); leaveLobby(); } return; }
+    if(snap.data().status==='closed'){ mpErr('Deze lobby is gesloten.'); leaveLobby(); return; }
     onLobby(snap.data());
   }, err=>{ clearTimeout(to); mpErr('Verbinding met de lobby verloren.'); });
   try{
@@ -1443,6 +1451,14 @@ async function joinLobby(c, silent){
   }catch(e){ mpErr('Kon de live verbinding niet openen. Controleer je internetverbinding.'); }
 }
 async function leaveLobby(keep){
+  // de host geeft de lobby door aan een andere speler die online is
+  if(!keep && isHost && L && DB){
+    const others=[...onlineIds()].filter(id=>id!==pid);
+    const nl=JSON.parse(JSON.stringify(L));
+    delete nl.players[pid];
+    if(others.length){ nl.host=others[0]; } else { nl.status='closed'; }
+    try{ await DB.doc('lobbies/'+L.code).set(nl); }catch(e){}
+  }
   if(unsubDoc){ unsubDoc(); unsubDoc=null; }
   if(unsubPeers){ unsubPeers(); unsubPeers=null; }
   if(gRoom){ try{ await gRoom.leave(); }catch(e){} gRoom=null; }
@@ -1453,6 +1469,8 @@ async function leaveLobby(keep){
 }
 $('leave1').addEventListener('click',()=>leaveLobby());
 $('leave2').addEventListener('click',()=>leaveLobby());
+$('gLeave').addEventListener('click',()=>leaveLobby());
+$('takeHost').addEventListener('click',async()=>{ if(!L) return; const nl=JSON.parse(JSON.stringify(L)); nl.host=pid; if(!nl.players[pid]) nl.players[pid]={name:myName,score:0}; try{ await DB.doc('lobbies/'+L.code).set(nl); }catch(e){ mpErr('Host worden lukt niet: je hebt geen schrijfrechten.'); } });
 
 function pushPresence(){
   if(!gRoom) return;
@@ -1494,9 +1512,12 @@ function standings(){
   let pos=0,prev=null; ps.forEach((p,i)=>{ if(p.score!==prev){pos=i+1;prev=p.score;} p.pos=pos; });
   return ps;
 }
+let hostSeen=Date.now();
 function renderMp(){
-  if(!L){ showScreen('start'); return; }
+  if(!L){ showScreen('start'); $('hostGone').hidden=true; return; }
   const on=onlineIds();
+  if(isHost||on.has(L.host)) hostSeen=Date.now();
+  $('hostGone').hidden = isHost || Date.now()-hostSeen<15000;
   if(L.status==='lobby'){
     showScreen('lobby');
     $('lbCode').textContent=L.code;
@@ -1634,6 +1655,8 @@ function hostProcess(){
       if(Object.keys(L.found).length>=c.rows.length && !advTimer){ advTimer=setTimeout(()=>{ advTimer=null; hostNext(); },2500); }
     }
   }
+  // in de lobby: spelers die weg zijn uit de lijst halen
+  if(L.status==='lobby' && peers.length){ const on=onlineIds(); on.add(pid); for(const id of Object.keys(L.players)) if(!on.has(id)){ delete L.players[id]; changed=true; } }
   if(changed) hostWrite();
 }
 async function hostWrite(){
