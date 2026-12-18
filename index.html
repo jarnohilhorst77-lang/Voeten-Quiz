@@ -75,6 +75,7 @@ li.miss .nm{color:#ff9aa6}
 .hero{position:relative;overflow:hidden;border-radius:20px;padding:28px 16px 22px;text-align:center;border:2px solid #ffffff33;
  background:repeating-linear-gradient(180deg,#1f7a3a 0 44px,#23883f 44px 88px);box-shadow:inset 0 0 80px #0008,0 12px 30px #0006}
 .hero svg.pitch{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.55}
+.hero svg.pitch .dot{fill:#fff;stroke:none}
 .hero>*{position:relative}
 .hero .stand{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 16px}
 .club{display:flex;flex-direction:column;gap:6px;background:#000b;border:1px solid #ffffff26;border-radius:14px;padding:10px;text-align:left}
@@ -189,6 +190,12 @@ ol.two li .by{font-size:11px}
 .hero .mode,.hero .mode.career{display:grid!important;grid-template-columns:auto 1fr!important;align-items:center!important;align-content:center!important;column-gap:14px!important;text-align:left!important}.hero .mode .ic{grid-row:1/3}.hero .mode strong{align-self:end;margin:0!important;min-width:0!important}.hero .mode .s{align-self:start}.hero .modes{flex:1;grid-template-columns:1fr!important;grid-auto-rows:1fr}.hero .mode,.hero .mode.career{min-height:0!important;flex-direction:row!important;gap:16px!important;justify-content:flex-start!important;text-align:left!important;padding:10px 18px!important}.hero .mode .ic{font-size:46px!important}.hero .mode strong{font-size:26px!important}.hero .mode .s{font-size:13px!important}
 .hero .mode,.hero .mode.career{display:grid!important;grid-template-columns:auto 1fr!important;align-items:center!important;align-content:center!important;column-gap:14px!important;text-align:left!important}.hero .mode .ic{grid-row:1/3}.hero .mode strong{align-self:end;margin:0!important;min-width:0!important}.hero .mode .s{align-self:start}
 [hidden]{display:none!important}
+/* knoppen beginscherm: 80% dekkend, tekst volledig dekkend, scherp veld */
+.hero .mode.solo{background:linear-gradient(160deg,rgba(74,58,12,0.8),rgba(26,20,6,0.8))!important}
+.hero .mode.online{background:linear-gradient(160deg,rgba(19,63,102,0.8),rgba(10,26,46,0.8))!important}
+.hero .mode.career{background:linear-gradient(160deg,rgba(20,90,42,0.8),rgba(10,36,20,0.8))!important}
+.hero .mode .s{color:#fff!important;opacity:1!important;font-weight:500!important;text-shadow:0 0 4px #000,0 1px 3px #000}.hero .mode strong{opacity:1!important;text-shadow:0 0 5px #000,0 1px 4px #000}.hero .mode .ic{filter:drop-shadow(0 1px 3px #000)}.hero svg.pitch{opacity:.9!important}
+
 /* beginscherm op de telefoon: gelijke ruimte boven en onder het veld */
 :root{--hp:calc(12px + max(env(safe-area-inset-top),env(safe-area-inset-bottom)))}
 main:has(>#home:not([hidden])){padding-top:var(--hp)!important;padding-bottom:var(--hp)!important;min-height:0}
@@ -255,7 +262,7 @@ li.other .by{color:#8fd0ff}
   <!-- ================= BEGINSCHERM ================= -->
   <section id="home" hidden style="display:flex;flex-direction:column;gap:14px">
     <div class="hero">
-      <svg class="pitch" viewBox="0 0 300 400" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="2.5"><rect x="8" y="8" width="284" height="384" rx="4"/><line x1="8" y1="200" x2="292" y2="200"/><circle cx="150" cy="200" r="46"/><rect x="85" y="8" width="130" height="52"/><rect x="85" y="340" width="130" height="52"/></g><circle cx="150" cy="200" r="4" fill="#fff"/></svg>
+      <svg class="pitch" aria-hidden="true"></svg>
       <div class="stand" id="stand"></div>
       <div class="modes">
         <button type="button" class="mode solo" id="goSolo"><span class="ic">⚽</span><strong>Solo</strong><span class="s">Speel alleen, zo lang je wilt</span></button>
@@ -2003,6 +2010,31 @@ function nextFx(c){
   const ds=d.toLocaleDateString('nl-NL',{weekday:'short',day:'numeric',month:'short'})+' '+d.toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'});
   return `<div class="nx"><span class="lb">Volgende wedstrijd</span><b>${esc(f[1])}</b>${f[2]?'Thuis':'Uit'} · ${esc(ds)}${f[3]?' · '+esc(f[3]):''}</div>`;
 }
+
+// Veld op echte verhoudingen (68 m breed), opnieuw getekend bij elke schermgrootte
+function drawPitch(){
+  const h=document.querySelector('.hero'), s=h&&h.querySelector('svg.pitch'); if(!s) return;
+  const W=h.clientWidth, H=h.clientHeight; if(!W||!H) return;
+  const m=10, k=(W-2*m)/68, cx=W/2, top=m, bot=H-m, cy=(top+bot)/2, r=9.15*k;
+  const L=[], box=(y0,dir)=>{
+    const pa=40.32*k, ga=18.32*k, pd=16.5*k, gd=5.5*k, ps=11*k;
+    const y=dir>0?y0:y0-pd, yg=dir>0?y0:y0-gd;
+    L.push(`<rect x="${cx-pa/2}" y="${y}" width="${pa}" height="${pd}"/>`,`<rect x="${cx-ga/2}" y="${yg}" width="${ga}" height="${gd}"/>`);
+    // halve cirkel boven de 16 meter: deel van de cirkel (r 9,15 m rond de stip) buiten het strafschopgebied
+    const sy=y0+dir*ps, dy=pd-ps, dx=Math.sqrt(r*r-dy*dy), ey=y0+dir*pd;
+    L.push(`<path d="M${cx-dx} ${ey} A${r} ${r} 0 0 ${dir>0?0:1} ${cx+dx} ${ey}"/>`);
+    L.push(`<circle class="dot" cx="${cx}" cy="${sy}" r="${Math.max(2.5,0.25*k)}"/>`);
+    const gw=7.32*k, gl=Math.min(2*k,m-2); L.push(`<rect x="${cx-gw/2}" y="${dir>0?y0-gl:y0}" width="${gw}" height="${gl}"/>`);
+  };
+  L.push(`<rect x="${m}" y="${top}" width="${W-2*m}" height="${bot-top}"/>`,`<line x1="${m}" y1="${cy}" x2="${W-m}" y2="${cy}"/>`,`<circle cx="${cx}" cy="${cy}" r="${r}"/>`,`<circle class="dot" cx="${cx}" cy="${cy}" r="${Math.max(3,0.3*k)}"/>`);
+  box(top,1); box(bot,-1);
+  const c=Math.max(8,1.5*k);
+  L.push(`<path d="M${m} ${top+c} A${c} ${c} 0 0 0 ${m+c} ${top}"/>`,`<path d="M${W-m-c} ${top} A${c} ${c} 0 0 0 ${W-m} ${top+c}"/>`,`<path d="M${m+c} ${bot} A${c} ${c} 0 0 0 ${m} ${bot-c}"/>`,`<path d="M${W-m} ${bot-c} A${c} ${c} 0 0 0 ${W-m-c} ${bot}"/>`);
+  s.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  s.innerHTML=`<g fill="none" stroke="#fff" stroke-width="2.5">${L.join('')}</g>`;
+}
+if(window.ResizeObserver){ const h=document.querySelector('.hero'); if(h) new ResizeObserver(drawPitch).observe(h); }
+window.addEventListener('resize',drawPitch);
 function renderStand(){
   if(!$('stand')) return;
   $('stand').innerHTML = CLUBS.map(c=>`<div class="club"><span class="badge big${LOGO_OK.has(logoUrl(c.id))?' has':''}" style="background:${c.bg};color:${c.fg}">${c.k}${LOGO_BAD.has(logoUrl(c.id))?'':`<img class="clogo" alt="" src="${logoUrl(c.id)}">`}</span><div class="rk"><span class="pos">${c.pos}<sup>e</sup></span><small>${esc(c.comp)}</small><small>${c.pts} pnt · ${c.pl} duels</small></div>${nextFx(c)}</div>`).join('') + `<div class="asof">${standLive?'🟢 ':''}${esc(standAsOf)}</div>`;
